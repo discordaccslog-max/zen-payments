@@ -8,18 +8,23 @@ A professional marketing site and merchant-onboarding application for **Zen Paym
 | --- | --- |
 | `index.html` | Landing page: products, onboarding steps, developer API, security, pricing preview, FAQ |
 | `pricing.html` | Plans, interactive fee calculator, full fee schedule |
-| `apply.html` | 8-step merchant application (account → business → address → owners → processing → payouts → plan → review & e-sign) |
+| `apply.html` | 5-step identity-verification application (account → identity → payout account → documents → review & e-sign) |
 | `legal/terms.html`, `legal/privacy.html` | Template legal pages (have counsel review before launch) |
 
 ## Application features
 
-- Step-by-step validation: EIN format, ABA routing-number checksum, U.S. phone/ZIP, no P.O. boxes, age 18+ for owners, password strength, matching confirmations
-- Beneficial-owner (KYC) section with up to 4 owners, ownership total check and a control-person requirement
-- Processing profile with a channel split that must total 100%
-- Required documents: 3 monthly bank statements (one file per month, auto-labeled with the last 3 full months, duplicates rejected) and driver's license front and back, with image previews; PDF/PNG/JPG/HEIC up to 10 MB each
-- Review screen with masked tax ID, SSN and account number, typed e-signature
-- Auto-saved drafts in `localStorage`, **excluding all sensitive fields** (password, EIN/SSN, bank numbers, signature) and all uploaded files
-- `?plan=starter|growth|scale` preselects a plan
+The application is an **identity-verification + payout** flow (no business or processing details):
+
+1. **Account** — legal name, email, phone, password
+2. **Identity** — legal name, date of birth, SSN last 4, residential address (KYC)
+3. **Payout account** — account holder, routing number, account type, account number, payout schedule
+4. **Documents** — driver's licence front & back + 3 monthly bank statements (one file per month)
+5. **Review & sign** — masked summary, agreements, typed e-signature
+
+- Step-by-step validation: ABA routing-number checksum, U.S. phone/ZIP, no P.O. boxes, age 18+, SSN last-4, password strength, matching confirmations
+- Required documents: driver's licence front/back and 3 monthly bank statements (auto-labelled with the last 3 full months, duplicates rejected), with image previews; PDF/PNG/JPG/HEIC up to 10 MB each
+- Review screen with masked SSN and account number, typed e-signature
+- Auto-saved drafts in `localStorage`, **excluding all sensitive fields** (password, SSN, bank numbers, signature) and all uploaded files
 
 ## Form backend: Forminit
 
@@ -29,7 +34,7 @@ in `apply.html`). Submissions appear in the Forminit dashboard at <https://app.f
 
 - Every field is mapped to a Forminit `fi-*` name in `buildForminitData()` in `assets/js/apply.js`.
 - The step-1 **account password is never sent** to Forminit (Forminit's own rules forbid relaying passwords).
-- Uploaded files (3 bank statements, licence front/back, optional EIN letter) post as `fi-file-*` parts.
+- Uploaded files (licence front/back and 3 bank statements) post as `fi-file-*` parts.
 - The submit handler disables the button while sending, blocks double-submits, keeps the user's
   input on error, and shows the success screen only on a valid Forminit response (`data.hashId`).
 

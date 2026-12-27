@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Apply — Zen Payments Startup Version Application</title>
-  <meta name="description" content="Apply for a Zen Payments merchant account. Takes about 10 minutes.">
+  <meta name="description" content="Verify your identity and link a payout account with Zen Payments. Takes about 5 minutes.">
   <meta name="theme-color" content="#0E1A17">
   <meta name="robots" content="noindex">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -19,23 +19,20 @@
   <!-- SIDEBAR -->
   <aside class="app-side">
     <a href="index.html" class="brand" aria-label="Zen Payments home">
-      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16251F"/><path d="M47 20.5A18 18 0 1 0 50 32" fill="none" stroke="#3DDC97" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="32" r="5" fill="#F6F4EF"/></svg>
-      Zen Payments <small>Startup</small>
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0E6B4D"/><path d="M19 19 H45 V27 L30.5 37 H45 V45 H19 V37 L33.5 27 H19 Z" fill="#F6FCF9"/></svg>
+      <span class="brand-word"><strong>Zen</strong> Payments</span>
     </a>
-    <h2>Merchant application</h2>
-    <p>Complete each section below. Your progress is saved on this device as you go.</p>
+    <h2>Identity verification</h2>
+    <p>Confirm who you are and link the account where you'd like to be paid. Your progress is saved on this device as you go.</p>
     <ol class="stepper" id="stepper">
       <li data-step="0"><span class="num">1</span><span>Account<span class="sublabel">Your login details</span></span></li>
-      <li data-step="1"><span class="num">2</span><span>Business<span class="sublabel">Legal entity & tax info</span></span></li>
-      <li data-step="2"><span class="num">3</span><span>Address & contact<span class="sublabel">Where you operate</span></span></li>
-      <li data-step="3"><span class="num">4</span><span>Owners<span class="sublabel">Beneficial owners & control</span></span></li>
-      <li data-step="4"><span class="num">5</span><span>Processing<span class="sublabel">Volume & how you sell</span></span></li>
-      <li data-step="5"><span class="num">6</span><span>Payouts<span class="sublabel">Bank account</span></span></li>
-      <li data-step="6"><span class="num">7</span><span>Plan & documents<span class="sublabel">Pricing & required documents</span></span></li>
-      <li data-step="7"><span class="num">8</span><span>Review & sign<span class="sublabel">Agreements</span></span></li>
+      <li data-step="1"><span class="num">2</span><span>Identity<span class="sublabel">Verify who you are</span></span></li>
+      <li data-step="2"><span class="num">3</span><span>Payout account<span class="sublabel">Where you get paid</span></span></li>
+      <li data-step="3"><span class="num">4</span><span>Documents<span class="sublabel">ID & bank statements</span></span></li>
+      <li data-step="4"><span class="num">5</span><span>Review & sign<span class="sublabel">Confirm & authorize</span></span></li>
     </ol>
     <div class="app-side-foot">
-      <div class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Sensitive fields (tax IDs, SSN, bank numbers) and uploaded documents are never saved to your device's draft storage.</span></div>
+      <div class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Sensitive fields (SSN, bank numbers) and uploaded documents are never saved to your device's draft storage.</span></div>
       <div>Need help? <a href="index.html#faq">Read the FAQ</a></div>
     </div>
   </aside>
@@ -44,7 +41,7 @@
   <main class="app-main">
     <div class="app-top">
       <div class="progress-wrap">
-        <div class="progress-label"><span id="progress-step">Step 1 of 8</span><span id="progress-pct">0% complete</span></div>
+        <div class="progress-label"><span id="progress-step">Step 1 of 5</span><span id="progress-pct">0% complete</span></div>
         <div class="progress"><span id="progress-bar"></span></div>
       </div>
       <div class="right">
@@ -60,207 +57,70 @@
         <div class="step-head">
           <span class="kicker">Step 1 · Account</span>
           <h1 id="h-s0">Let's create your account</h1>
-          <p>You'll use these details to sign in to your Zen Payments dashboard. The person completing this application should be an owner or authorized officer of the business.</p>
+          <p>You'll use these details to sign in to your Zen Payments dashboard. Enter your name exactly as it appears on your government-issued ID.</p>
         </div>
         <div class="card">
           <div class="grid g-2">
-            <div class="field"><label for="firstName">First name</label><input class="input" id="firstName" name="firstName" autocomplete="given-name" required><span class="error-msg">Enter your first name.</span></div>
-            <div class="field"><label for="lastName">Last name</label><input class="input" id="lastName" name="lastName" autocomplete="family-name" required><span class="error-msg">Enter your last name.</span></div>
-            <div class="field span-all"><label for="email">Work email</label><input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required data-validate="email"><span class="hint">We'll send your application updates here.</span><span class="error-msg">Enter a valid email address.</span></div>
+            <div class="field"><label for="firstName">Legal first name</label><input class="input" id="firstName" name="firstName" autocomplete="given-name" required><span class="error-msg">Enter your first name.</span></div>
+            <div class="field"><label for="lastName">Legal last name</label><input class="input" id="lastName" name="lastName" autocomplete="family-name" required><span class="error-msg">Enter your last name.</span></div>
+            <div class="field span-all"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required data-validate="email"><span class="hint">We'll send your application updates here.</span><span class="error-msg">Enter a valid email address.</span></div>
             <div class="field"><label for="phone">Mobile phone</label><input class="input" id="phone" name="phone" type="tel" autocomplete="tel" placeholder="(555) 555-0123" required data-validate="phone" data-mask="phone"><span class="hint">Used for two-factor authentication.</span><span class="error-msg">Enter a valid 10-digit U.S. phone number.</span></div>
-            <div class="field"><label for="jobTitle">Your role</label>
-              <select class="input" id="jobTitle" name="jobTitle" required>
-                <option value="">Select…</option><option>Founder / CEO</option><option>Co-founder</option><option>Owner</option><option>CFO / Finance</option><option>COO / Operations</option><option>CTO / Engineering</option><option>Other authorized officer</option>
-              </select><span class="error-msg">Select your role.</span></div>
-            <div class="field span-all"><label for="password">Password</label>
+            <div class="field"><label for="password">Password</label>
               <div class="input-group"><input class="input" id="password" name="password" type="password" autocomplete="new-password" required data-validate="password" data-sensitive><button type="button" class="toggle-vis" data-toggle="password">Show</button></div>
               <div class="strength" id="pw-strength" data-level="0"><i></i><i></i><i></i><i></i></div>
               <span class="hint" id="pw-hint">At least 10 characters with a mix of letters, numbers and symbols.</span><span class="error-msg">Use at least 10 characters including a number and a symbol.</span></div>
             <div class="field span-all"><label for="password2">Confirm password</label><input class="input" id="password2" name="password2" type="password" autocomplete="new-password" required data-validate="match:password" data-sensitive><span class="error-msg">Passwords don't match.</span></div>
           </div>
-          <label class="checkline" style="margin-top:8px"><input type="checkbox" name="marketingOptIn"><span>Send me product updates and tips for growing my business. You can unsubscribe at any time.</span></label>
+          <label class="checkline" style="margin-top:8px"><input type="checkbox" name="marketingOptIn"><span>Send me product updates and tips. You can unsubscribe at any time.</span></label>
         </div>
       </section>
 
-      <!-- STEP 2: BUSINESS -->
+      <!-- STEP 2: IDENTITY -->
       <section class="step-panel" data-panel="1" aria-labelledby="h-s1">
         <div class="step-head">
-          <span class="kicker">Step 2 · Business</span>
-          <h1 id="h-s1">Tell us about your business</h1>
-          <p>Use the exact legal details registered with the IRS and your Secretary of State. Mismatches are the most common cause of delays.</p>
+          <span class="kicker">Step 2 · Identity</span>
+          <h1 id="h-s1">Verify your identity</h1>
+          <p>Federal "Know Your Customer" rules require us to confirm the identity of every person who opens an account. This information is used only to verify you.</p>
         </div>
         <div class="card">
-          <div class="card-head"><div><h3>Business structure</h3><p class="card-sub">How is your business legally organized?</p></div></div>
-          <div class="tiles t-3" data-group="entityType">
-            <label class="tile"><input type="radio" name="entityType" value="Sole proprietorship" required><span class="box"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3" fill="currentColor"/></svg></span><span><b>Sole proprietor</b><span class="d">Unincorporated, single owner</span></span></label>
-            <label class="tile"><input type="radio" name="entityType" value="Single-member LLC"><span class="box"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3" fill="currentColor"/></svg></span><span><b>Single-member LLC</b><span class="d">One owner, limited liability</span></span></label>
-            <label class="tile"><input type="radio" name="entityType" value="Multi-member LLC"><span class="box"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3" fill="currentColor"/></svg></span><span><b>Multi-member LLC</b><span class="d">Two or more members</span></span></label>
-            <label class="tile"><input type="radio" name="entityType" value="C Corporation"><span class="box"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3" fill="currentColor"/></svg></span><span><b>C Corporation</b><span class="d">Including Delaware C-Corps</span></span></label>
-            <label class="tile"><input type="radio" name="entityType" value="S Corporation"><span class="box"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3" fill="currentColor"/></svg></span><span><b>S Corporation</b><span class="d">Pass-through taxation</span></span></label>
-            <label class="tile"><input type="radio" name="entityType" value="Partnership"><span class="box"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3" fill="currentColor"/></svg></span><span><b>Partnership</b><span class="d">General, LP or LLP</span></span></label>
-            <label class="tile"><input type="radio" name="entityType" value="Non-profit"><span class="box"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3" fill="currentColor"/></svg></span><span><b>Non-profit</b><span class="d">501(c) organization</span></span></label>
-          </div>
-          <p class="error-msg" data-error-for="entityType" style="margin-top:10px">Select your business structure.</p>
-        </div>
-
-        <div class="card">
-          <div class="card-head"><div><h3>Legal details</h3><p class="card-sub">As shown on your IRS EIN confirmation letter (CP 575) or formation documents.</p></div></div>
+          <div class="card-head"><div><h3>Personal details</h3><p class="card-sub">Must match your government-issued ID.</p></div></div>
           <div class="grid g-2">
-            <div class="field span-all"><label for="legalName">Legal business name</label><input class="input" id="legalName" name="legalName" autocomplete="organization" placeholder="Acme Labs, Inc." required><span class="error-msg">Enter your legal business name.</span></div>
-            <div class="field span-all"><label for="dba">Doing business as (DBA) <span class="opt">Optional</span></label><input class="input" id="dba" name="dba" placeholder="The name customers see"><span class="hint">This appears on your customers' card statements.</span></div>
-            <div class="field"><label for="ein" id="ein-label">Employer Identification Number (EIN)</label>
-              <div class="input-group"><input class="input" id="ein" name="ein" inputmode="numeric" placeholder="12-3456789" required data-validate="ein" data-mask="ein" data-sensitive><button type="button" class="toggle-vis" data-toggle="ein">Hide</button></div>
-              <span class="hint" id="ein-hint">9 digits, issued by the IRS.</span><span class="error-msg">Enter a valid 9-digit EIN.</span></div>
-            <div class="field"><label for="incDate">Date established</label><input class="input" id="incDate" name="incDate" type="date" required data-validate="pastdate"><span class="error-msg">Enter a valid date in the past.</span></div>
-            <div class="field"><label for="incState">State of formation</label><select class="input" id="incState" name="incState" required data-states><option value="">Select state…</option></select><span class="error-msg">Select a state.</span></div>
-            <div class="field"><label for="employees">Number of employees</label>
-              <select class="input" id="employees" name="employees" required><option value="">Select…</option><option>Just me</option><option>2–10</option><option>11–50</option><option>51–200</option><option>201+</option></select><span class="error-msg">Select a range.</span></div>
+            <div class="field"><label for="idFirstName">Legal first name</label><input class="input" id="idFirstName" name="idFirstName" autocomplete="given-name" required><span class="error-msg">Enter your legal first name.</span></div>
+            <div class="field"><label for="idLastName">Legal last name</label><input class="input" id="idLastName" name="idLastName" autocomplete="family-name" required><span class="error-msg">Enter your legal last name.</span></div>
+            <div class="field"><label for="dob">Date of birth</label><input class="input" id="dob" name="dob" type="date" required data-validate="adult"><span class="hint">You must be at least 18 years old.</span><span class="error-msg">You must be at least 18 years old.</span></div>
+            <div class="field"><label for="ssn4">SSN — last 4 digits</label>
+              <div class="input-group"><input class="input" id="ssn4" name="ssn4" inputmode="numeric" maxlength="4" placeholder="••••" required data-validate="ssn4" data-sensitive style="font-family:var(--mono)"><button type="button" class="toggle-vis" data-toggle="ssn4">Show</button></div>
+              <span class="hint">Last 4 digits only.</span><span class="error-msg">Enter the last 4 digits of your SSN.</span></div>
+          </div>
+          <div class="notice" style="margin-top:4px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+            <span>We collect only the last 4 digits of your SSN here. After you submit, you'll receive a secure link to complete full identity verification with our verification partner. This is a soft check and won't affect your credit.</span>
           </div>
         </div>
-
         <div class="card">
-          <div class="card-head"><div><h3>What you sell</h3><p class="card-sub">Helps us assign the right merchant category code (MCC) and risk profile.</p></div></div>
-          <div class="grid g-2">
-            <div class="field"><label for="industry">Industry</label>
-              <select class="input" id="industry" name="industry" required>
-                <option value="">Select industry…</option>
-                <optgroup label="Software & digital"><option value="5734">SaaS / software subscriptions</option><option value="5815">Digital goods & media</option><option value="5817">Mobile apps & games</option><option value="7372">IT & dev services</option></optgroup>
-                <optgroup label="Retail"><option value="5691">Apparel & accessories</option><option value="5999">General merchandise / e-commerce</option><option value="5977">Beauty & cosmetics</option><option value="5732">Electronics</option><option value="5942">Books & stationery</option></optgroup>
-                <optgroup label="Food & hospitality"><option value="5812">Restaurants & cafés</option><option value="5814">Fast food & quick service</option><option value="5499">Specialty food & grocery</option></optgroup>
-                <optgroup label="Services"><option value="8999">Professional services / consulting</option><option value="7392">Marketing & agencies</option><option value="8299">Education & coaching</option><option value="7997">Fitness & wellness</option><option value="7230">Salons & personal care</option><option value="1520">Home & construction services</option></optgroup>
-                <optgroup label="Other"><option value="8398">Non-profit & charitable</option><option value="7399">Other business services</option></optgroup>
-              </select><span class="error-msg">Select an industry.</span></div>
-            <div class="field"><label for="website">Website or app store URL</label><input class="input" id="website" name="website" type="url" placeholder="https://" required data-validate="url"><span class="hint">Must show products, pricing and contact info.</span><span class="error-msg">Enter a valid URL starting with https://</span></div>
-            <div class="field span-all"><label for="description">Describe your products or services</label><textarea class="input" id="description" name="description" maxlength="600" placeholder="e.g. We sell a project-management SaaS to small agencies on monthly and annual plans ranging from $19 to $199." required data-validate="minlen:40"></textarea><span class="hint"><span id="desc-count">0</span>/600 · at least 40 characters</span><span class="error-msg">Please write at least 40 characters so our team can understand your business.</span></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- STEP 3: ADDRESS & CONTACT -->
-      <section class="step-panel" data-panel="2" aria-labelledby="h-s2">
-        <div class="step-head">
-          <span class="kicker">Step 3 · Address & contact</span>
-          <h1 id="h-s2">Where does your business operate?</h1>
-          <p>We need a physical address — P.O. boxes and mail-forwarding services can't be used for the registered address.</p>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><h3>Registered business address</h3></div></div>
+          <div class="card-head"><div><h3>Residential address</h3><p class="card-sub">Your home address — P.O. boxes and mail-forwarding services can't be used.</p></div></div>
           <div class="grid g-4">
             <div class="field span-3"><label for="addr1">Street address</label><input class="input" id="addr1" name="addr1" autocomplete="address-line1" required data-validate="nopobox"><span class="error-msg">Enter a physical street address (no P.O. boxes).</span></div>
-            <div class="field"><label for="addr2">Suite / unit <span class="opt">Opt.</span></label><input class="input" id="addr2" name="addr2" autocomplete="address-line2"></div>
+            <div class="field"><label for="addr2">Apt / unit <span class="opt">Opt.</span></label><input class="input" id="addr2" name="addr2" autocomplete="address-line2"></div>
             <div class="field span-2"><label for="city">City</label><input class="input" id="city" name="city" autocomplete="address-level2" required><span class="error-msg">Enter a city.</span></div>
             <div class="field"><label for="state">State</label><select class="input" id="state" name="state" autocomplete="address-level1" required data-states><option value="">State…</option></select><span class="error-msg">Select a state.</span></div>
             <div class="field"><label for="zip">ZIP code</label><input class="input" id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10" required data-validate="zip"><span class="error-msg">Enter a valid ZIP.</span></div>
           </div>
-          <label class="checkline" style="margin-top:12px"><input type="checkbox" id="sameOperating" name="sameOperating" checked><span>My operating address is the same as my registered address</span></label>
-          <div id="operating-wrap" hidden>
-            <div class="grid g-4" style="margin-top:8px">
-              <div class="field span-3"><label for="opAddr1">Operating street address</label><input class="input" id="opAddr1" name="opAddr1" data-req-if="!sameOperating"><span class="error-msg">Enter an operating address.</span></div>
-              <div class="field"><label for="opAddr2">Suite <span class="opt">Opt.</span></label><input class="input" id="opAddr2" name="opAddr2"></div>
-              <div class="field span-2"><label for="opCity">City</label><input class="input" id="opCity" name="opCity" data-req-if="!sameOperating"><span class="error-msg">Enter a city.</span></div>
-              <div class="field"><label for="opState">State</label><select class="input" id="opState" name="opState" data-states data-req-if="!sameOperating"><option value="">State…</option></select><span class="error-msg">Select a state.</span></div>
-              <div class="field"><label for="opZip">ZIP</label><input class="input" id="opZip" name="opZip" inputmode="numeric" maxlength="10" data-req-if="!sameOperating" data-validate="zip"><span class="error-msg">Enter a valid ZIP.</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><h3>Customer-facing contact details</h3><p class="card-sub">Shown on receipts and to customers who have questions about a charge.</p></div></div>
-          <div class="grid g-2">
-            <div class="field"><label for="supportEmail">Support email</label><input class="input" id="supportEmail" name="supportEmail" type="email" required data-validate="email"><span class="error-msg">Enter a valid email.</span></div>
-            <div class="field"><label for="supportPhone">Support phone</label><input class="input" id="supportPhone" name="supportPhone" type="tel" required data-validate="phone" data-mask="phone"><span class="error-msg">Enter a valid 10-digit phone number.</span></div>
-            <div class="field span-all"><label for="descriptor">Statement descriptor</label><input class="input" id="descriptor" name="descriptor" maxlength="22" placeholder="ACMELABS" required data-validate="descriptor" style="text-transform:uppercase;font-family:var(--mono)"><span class="hint">5–22 characters. Letters, numbers, spaces and . - only. Appears on card statements.</span><span class="error-msg">Use 5–22 letters, numbers, spaces, periods or hyphens.</span></div>
-          </div>
         </div>
       </section>
 
-      <!-- STEP 4: OWNERS -->
-      <section class="step-panel" data-panel="3" aria-labelledby="h-s3">
+      <!-- STEP 3: PAYOUT -->
+      <section class="step-panel" data-panel="2" aria-labelledby="h-s2">
         <div class="step-head">
-          <span class="kicker">Step 4 · Owners</span>
-          <h1 id="h-s3">Who owns and controls the business?</h1>
-          <p>Federal "Know Your Customer" rules require us to identify every person who owns 25% or more of the business, plus one person with significant management control.</p>
-        </div>
-        <div id="owners"></div>
-        <button type="button" class="btn btn-ghost" id="add-owner" style="margin-top:18px">+ Add another owner</button>
-        <div class="notice" style="margin-top:22px">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>
-          <span>We collect only the last 4 digits of each owner's SSN here. After you submit, each owner receives a secure link to complete full identity verification with our verification partner. This is a soft check and won't affect personal credit.</span>
-        </div>
-        <label class="checkline" id="owners-certify-line" style="margin-top:10px"><input type="checkbox" name="ownersCertified" id="ownersCertified" required><span>I certify that I have listed every individual who directly or indirectly owns 25% or more of the business.</span></label>
-      </section>
-
-      <!-- STEP 5: PROCESSING -->
-      <section class="step-panel" data-panel="4" aria-labelledby="h-s4">
-        <div class="step-head">
-          <span class="kicker">Step 5 · Processing</span>
-          <h1 id="h-s4">How will you accept payments?</h1>
-          <p>Estimates are fine — this helps us set the right limits so your payouts are never held up unnecessarily.</p>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><h3>Products you'll use</h3><p class="card-sub">Select all that apply.</p></div></div>
-          <div class="tiles t-2" data-group="products">
-            <label class="tile"><input type="checkbox" name="products" value="Online checkout"><span class="box"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Online checkout</b><span class="d">Website or app payments</span></span></label>
-            <label class="tile"><input type="checkbox" name="products" value="Subscriptions"><span class="box"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Subscriptions</b><span class="d">Recurring billing</span></span></label>
-            <label class="tile"><input type="checkbox" name="products" value="Invoicing"><span class="box"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Invoicing</b><span class="d">Bill clients by email</span></span></label>
-            <label class="tile"><input type="checkbox" name="products" value="Payment links"><span class="box"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Payment links</b><span class="d">No-code, shareable links</span></span></label>
-            <label class="tile"><input type="checkbox" name="products" value="In-person"><span class="box"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>In-person</b><span class="d">Tap to Pay & card readers</span></span></label>
-            <label class="tile"><input type="checkbox" name="products" value="ACH / bank payments"><span class="box"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>ACH / bank payments</b><span class="d">Lower-cost bank debits</span></span></label>
-          </div>
-          <p class="error-msg" data-error-for="products" style="margin-top:10px">Select at least one product.</p>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><h3>Volume estimates</h3><p class="card-sub">Your expectations for the next 12 months, in USD.</p></div></div>
-          <div class="grid g-3">
-            <div class="field"><label for="monthlyVolume">Monthly volume</label><div class="input-group"><span class="prefix">$</span><input class="input has-prefix" id="monthlyVolume" name="monthlyVolume" inputmode="decimal" required data-validate="money" data-mask="money" placeholder="25,000"></div><span class="error-msg">Enter an amount.</span></div>
-            <div class="field"><label for="avgTicket">Average ticket</label><div class="input-group"><span class="prefix">$</span><input class="input has-prefix" id="avgTicket" name="avgTicket" inputmode="decimal" required data-validate="money" data-mask="money" placeholder="45"></div><span class="error-msg">Enter an amount.</span></div>
-            <div class="field"><label for="maxTicket">Largest ticket</label><div class="input-group"><span class="prefix">$</span><input class="input has-prefix" id="maxTicket" name="maxTicket" inputmode="decimal" required data-validate="maxticket" data-mask="money" placeholder="500"></div><span class="error-msg">Must be at least your average ticket.</span></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><h3>How customers pay</h3><p class="card-sub">Approximate split — must total 100%.</p></div></div>
-          <div class="split-bar">
-            <div class="grid g-3">
-              <div class="field"><label for="pctOnline">Online / in-app</label><div class="input-group"><input class="input has-suffix" id="pctOnline" name="pctOnline" type="number" min="0" max="100" value="100" data-split><span class="suffix">%</span></div></div>
-              <div class="field"><label for="pctInPerson">In person</label><div class="input-group"><input class="input has-suffix" id="pctInPerson" name="pctInPerson" type="number" min="0" max="100" value="0" data-split><span class="suffix">%</span></div></div>
-              <div class="field"><label for="pctKeyed">Keyed / phone</label><div class="input-group"><input class="input has-suffix" id="pctKeyed" name="pctKeyed" type="number" min="0" max="100" value="0" data-split><span class="suffix">%</span></div></div>
-            </div>
-            <div class="split-total good" id="split-total"><span>Total</span><b>100%</b></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><h3>Fulfillment & policies</h3></div></div>
-          <div class="grid g-2">
-            <div class="field"><label for="fulfillment">Typical time to deliver after payment</label>
-              <select class="input" id="fulfillment" name="fulfillment" required><option value="">Select…</option><option>Immediately / digital</option><option>1–7 days</option><option>8–14 days</option><option>15–30 days</option><option>More than 30 days</option></select><span class="error-msg">Select a timeframe.</span></div>
-            <div class="field"><label for="refundPolicy">Refund policy</label>
-              <select class="input" id="refundPolicy" name="refundPolicy" required><option value="">Select…</option><option>Full refund within 30 days</option><option>Full refund within 14 days</option><option>Exchange / store credit only</option><option>Prorated refunds (subscriptions)</option><option>No refunds (disclosed at checkout)</option></select><span class="error-msg">Select a refund policy.</span></div>
-            <div class="field"><label for="refundRate">Expected refund rate</label>
-              <select class="input" id="refundRate" name="refundRate" required><option value="">Select…</option><option>Under 1%</option><option>1–3%</option><option>3–5%</option><option>Over 5%</option></select><span class="error-msg">Select a rate.</span></div>
-            <div class="field"><label for="prevProcessor">Current or previous processor <span class="opt">Optional</span></label><input class="input" id="prevProcessor" name="prevProcessor" placeholder="Leave blank if this is your first"></div>
-          </div>
-          <div style="margin-top:18px">
-            <div class="field"><span class="label">Has the business or any owner ever had a merchant account terminated?</span></div>
-            <div class="tiles t-2" style="margin-top:8px" data-group="terminated">
-              <label class="tile"><input type="radio" name="terminated" value="No" required><span class="box"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3" fill="currentColor"/></svg></span><span><b>No</b></span></label>
-              <label class="tile"><input type="radio" name="terminated" value="Yes"><span class="box"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3" fill="currentColor"/></svg></span><span><b>Yes</b><span class="d">We'll follow up for details</span></span></label>
-            </div>
-            <p class="error-msg" data-error-for="terminated" style="margin-top:10px">Please answer this question.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- STEP 6: PAYOUTS -->
-      <section class="step-panel" data-panel="5" aria-labelledby="h-s5">
-        <div class="step-head">
-          <span class="kicker">Step 6 · Payouts</span>
-          <h1 id="h-s5">Where should we send your money?</h1>
-          <p>Payouts must go to a U.S. checking or savings account in the name of the business (or the owner, for sole proprietors).</p>
+          <span class="kicker">Step 3 · Payout account</span>
+          <h1 id="h-s2">Where should we send your money?</h1>
+          <p>Payouts must go to a U.S. checking or savings account in your name.</p>
         </div>
         <div class="card">
           <div class="grid g-2">
-            <div class="field span-all"><label for="accountHolder">Account holder name</label><input class="input" id="accountHolder" name="accountHolder" required><span class="hint">Should match your legal business name.</span><span class="error-msg">Enter the account holder name.</span></div>
+            <div class="field span-all"><label for="accountHolder">Account holder name</label><input class="input" id="accountHolder" name="accountHolder" required><span class="hint">Should match the name on the bank account.</span><span class="error-msg">Enter the account holder name.</span></div>
             <div class="field"><label for="routing">Routing number</label><input class="input" id="routing" name="routing" inputmode="numeric" maxlength="9" placeholder="9 digits" required data-validate="aba" data-sensitive style="font-family:var(--mono)"><span class="hint" id="routing-hint">Found at the bottom-left of a check.</span><span class="error-msg">This doesn't look like a valid U.S. routing number.</span></div>
-            <div class="field"><label for="accountType">Account type</label><select class="input" id="accountType" name="accountType" required><option value="">Select…</option><option>Business checking</option><option>Business savings</option><option>Personal checking</option><option>Personal savings</option></select><span class="error-msg">Select an account type.</span></div>
+            <div class="field"><label for="accountType">Account type</label><select class="input" id="accountType" name="accountType" required><option value="">Select…</option><option>Personal checking</option><option>Personal savings</option><option>Business checking</option><option>Business savings</option></select><span class="error-msg">Select an account type.</span></div>
             <div class="field"><label for="accountNumber">Account number</label><div class="input-group"><input class="input" id="accountNumber" name="accountNumber" type="password" inputmode="numeric" autocomplete="off" maxlength="17" required data-validate="acct" data-sensitive style="font-family:var(--mono)"><button type="button" class="toggle-vis" data-toggle="accountNumber">Show</button></div><span class="error-msg">Enter 4–17 digits.</span></div>
             <div class="field"><label for="accountNumber2">Confirm account number</label><input class="input" id="accountNumber2" name="accountNumber2" type="password" inputmode="numeric" autocomplete="off" maxlength="17" required data-validate="match:accountNumber" data-sensitive style="font-family:var(--mono)"><span class="error-msg">Account numbers don't match.</span></div>
           </div>
@@ -279,20 +139,39 @@
         </div>
       </section>
 
-      <!-- STEP 7: PLAN & DOCUMENTS -->
-      <section class="step-panel" data-panel="6" aria-labelledby="h-s6">
+      <!-- STEP 4: DOCUMENTS -->
+      <section class="step-panel" data-panel="3" aria-labelledby="h-s3">
         <div class="step-head">
-          <span class="kicker">Step 7 · Plan & documents</span>
-          <h1 id="h-s6">Choose your plan & upload documents</h1>
-          <p>No setup fees on any plan, and you can switch plans after approval. We also need 3 months of bank statements and your driver's license to verify your business and identity.</p>
+          <span class="kicker">Step 4 · Documents</span>
+          <h1 id="h-s3">Upload your documents</h1>
+          <p>We need a photo of your ID to verify your identity and recent bank statements to confirm your payout account.</p>
         </div>
         <div class="card">
-          <div class="tiles" data-group="plan">
-            <label class="tile"><input type="radio" name="plan" value="Starter" required><span class="box"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3" fill="currentColor"/></svg></span><span><b>Starter</b><span class="d">2.9% + 30¢ per card transaction · Hosted checkout, payment links, next-day payouts</span></span><span class="price-tag">$0/mo</span></label>
-            <label class="tile"><input type="radio" name="plan" value="Growth"><span class="box"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3" fill="currentColor"/></svg></span><span><b>Growth <span class="badge badge-ok" style="margin-left:6px">Popular</span></b><span class="d">2.6% + 25¢ per card transaction · Subscriptions, invoicing, advanced fraud tools, priority support</span></span><span class="price-tag">$29/mo</span></label>
-            <label class="tile"><input type="radio" name="plan" value="Scale"><span class="box"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="3" fill="currentColor"/></svg></span><span><b>Scale</b><span class="d">Custom interchange-plus pricing for $250k+/month · A specialist will contact you</span></span><span class="price-tag">Custom</span></label>
+          <div class="card-head"><div><h3>Driver's license <span class="req-tag">Required</span></h3><p class="card-sub">A valid, unexpired U.S. driver's license or state ID for <span data-applicant-name>you</span>. Upload clear, full-color photos of the front and the back, with all four corners visible.</p></div></div>
+          <div class="grid g-2 docs-grid">
+            <div class="doc-slot">
+              <div class="doc-label">Front of license</div>
+              <label class="dropzone" data-required data-doc-label="Driver's license (front)">
+                <input type="file" name="docLicenseFront" accept=".png,.jpg,.jpeg,.heic,.pdf" hidden>
+                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
+                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
+              </label>
+              <p class="error-msg dz-error">This document is required.</p>
+            </div>
+            <div class="doc-slot">
+              <div class="doc-label">Back of license</div>
+              <label class="dropzone" data-required data-doc-label="Driver's license (back)">
+                <input type="file" name="docLicenseBack" accept=".png,.jpg,.jpeg,.heic,.pdf" hidden>
+                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
+                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
+              </label>
+              <p class="error-msg dz-error">This document is required.</p>
+            </div>
           </div>
-          <p class="error-msg" data-error-for="plan" style="margin-top:10px">Select a plan.</p>
+          <div class="notice neutral">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01" stroke-linecap="round"/></svg>
+            <span>Tips: lay the card flat on a dark surface, avoid glare and don't crop the edges. Expired IDs or photos of a screen can't be accepted.</span>
+          </div>
         </div>
         <div class="card">
           <div class="card-head"><div><h3>Bank statements <span class="req-tag">Required</span></h3><p class="card-sub">Upload your 3 most recent full months of statements for the payout account, <b>one file per month</b>. Statements must show the account holder name, account number and all pages.</p></div></div>
@@ -305,7 +184,8 @@
                 <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
               </label>
               <p class="error-msg dz-error">This document is required.</p>
-            </div><div class="doc-slot">
+            </div>
+            <div class="doc-slot">
               <div class="doc-label"><span data-month-label="2">Month 2</span> statement</div>
               <label class="dropzone" data-required data-month-offset="2" data-doc-label="Bank statement 2">
                 <input type="file" name="docStatement2" accept=".pdf,.png,.jpg,.jpeg,.heic" hidden>
@@ -313,7 +193,8 @@
                 <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
               </label>
               <p class="error-msg dz-error">This document is required.</p>
-            </div><div class="doc-slot">
+            </div>
+            <div class="doc-slot">
               <div class="doc-label"><span data-month-label="3">Month 3</span> statement</div>
               <label class="dropzone" data-required data-month-offset="3" data-doc-label="Bank statement 3">
                 <input type="file" name="docStatement3" accept=".pdf,.png,.jpg,.jpeg,.heic" hidden>
@@ -324,73 +205,24 @@
             </div>
           </div>
         </div>
-
-        <div class="card">
-          <div class="card-head"><div><h3>Driver's license <span class="req-tag">Required</span></h3><p class="card-sub">A valid, unexpired U.S. driver's license for the applicant (<span data-applicant-name>you</span>). Upload clear, full-color photos of the front and the back, with all four corners visible.</p></div></div>
-          <div class="grid g-2 docs-grid">
-            <div class="doc-slot">
-              <div class="doc-label">Front of license</div>
-              <label class="dropzone" data-required data-doc-label="Driver's license (front)">
-                <input type="file" name="docLicenseFront" accept=".png,.jpg,.jpeg,.heic,.pdf" hidden>
-                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
-                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
-              </label>
-              <p class="error-msg dz-error">This document is required.</p>
-            </div><div class="doc-slot">
-              <div class="doc-label">Back of license</div>
-              <label class="dropzone" data-required data-doc-label="Driver's license (back)">
-                <input type="file" name="docLicenseBack" accept=".png,.jpg,.jpeg,.heic,.pdf" hidden>
-                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
-                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
-              </label>
-              <p class="error-msg dz-error">This document is required.</p>
-            </div>
-          </div>
-          <div class="notice neutral">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01" stroke-linecap="round"/></svg>
-            <span>Tips: lay the card flat on a dark surface, avoid glare and don't crop the edges. Expired licenses or photos of a screen can't be accepted.</span>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head"><div><h3>Additional documents <span class="opt" style="font-weight:400;color:var(--muted-2);font-size:.85rem">Optional — speeds up review</span></h3><p class="card-sub">PDF, PNG, JPG or HEIC up to 10 MB each.</p></div></div>
-          <div class="grid g-2 docs-grid">
-            <div class="doc-slot">
-              <div class="doc-label">EIN confirmation letter (CP 575 / 147C) <span class="opt">Optional</span></div>
-              <label class="dropzone" data-doc-label="EIN letter">
-                <input type="file" name="docEin" accept=".pdf,.png,.jpg,.jpeg,.heic" hidden>
-                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
-                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
-              </label>
-              <p class="error-msg dz-error">This document is required.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="field"><label for="referral">How did you hear about Zen Payments? <span class="opt">Optional</span></label>
-            <select class="input" id="referral" name="referral"><option value="">Select…</option><option>Search engine</option><option>Friend or colleague</option><option>Accelerator / incubator</option><option>Social media</option><option>Developer community</option><option>Podcast or newsletter</option><option>Other</option></select></div>
-          <div class="field" style="margin-top:16px"><label for="promo">Promo or partner code <span class="opt">Optional</span></label><input class="input" id="promo" name="promo" style="text-transform:uppercase"></div>
-        </div>
       </section>
 
-      <!-- STEP 8: REVIEW -->
-      <section class="step-panel" data-panel="7" aria-labelledby="h-s7">
+      <!-- STEP 5: REVIEW -->
+      <section class="step-panel" data-panel="4" aria-labelledby="h-s4">
         <div class="step-head">
-          <span class="kicker">Step 8 · Review & sign</span>
-          <h1 id="h-s7">Review your application</h1>
+          <span class="kicker">Step 5 · Review & sign</span>
+          <h1 id="h-s4">Review your application</h1>
           <p>Check everything carefully. You can jump back to any section to make changes.</p>
         </div>
         <div class="card" id="review"></div>
         <div class="card">
           <div class="card-head"><div><h3>Agreements & authorizations</h3></div></div>
-          <label class="checkline"><input type="checkbox" name="agreeTerms" required><span>I have read and agree to the <a href="legal/terms.html" target="_blank" rel="noopener">Terms of Service</a>, the <a href="legal/terms.html#merchant" target="_blank" rel="noopener">Merchant Agreement</a> and the <a href="legal/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-          <label class="checkline"><input type="checkbox" name="agreeVerify" required><span>I authorize Zen Payments and its partners to verify the information provided, including obtaining identity verification and soft-inquiry reports on the business and its principals.</span></label>
-          <label class="checkline"><input type="checkbox" name="agreeAccurate" required><span>I certify that the information in this application is true, accurate and complete, and that I am authorized to submit it on behalf of the business.</span></label>
-          <label class="checkline"><input type="checkbox" name="agreeProhibited" required><span>I confirm the business does not operate in a prohibited or restricted category.</span></label>
+          <label class="checkline"><input type="checkbox" name="agreeTerms" required><span>I have read and agree to the <a href="legal/terms.html" target="_blank" rel="noopener">Terms of Service</a> and the <a href="legal/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+          <label class="checkline"><input type="checkbox" name="agreeVerify" required><span>I authorize Zen Payments and its partners to verify my identity, including obtaining identity verification and soft-inquiry reports.</span></label>
+          <label class="checkline"><input type="checkbox" name="agreeAccurate" required><span>I certify that the information in this application is true, accurate and complete, and that it relates to me.</span></label>
           <p class="error-msg" data-error-for="agreements" style="margin-top:6px">Please accept all agreements to continue.</p>
           <div class="grid g-2" style="margin-top:18px">
-            <div class="field"><label for="signature">Type your full legal name to sign</label><input class="input signature" id="signature" name="signature" required data-validate="signature" autocomplete="off"><span class="hint">Must match the applicant name from step 1.</span><span class="error-msg">Signature must match your first and last name.</span></div>
+            <div class="field"><label for="signature">Type your full legal name to sign</label><input class="input signature" id="signature" name="signature" required data-validate="signature" autocomplete="off"><span class="hint">Must match your name from step 1.</span><span class="error-msg">Signature must match your first and last name.</span></div>
             <div class="field"><label>Date</label><input class="input" id="signDate" readonly tabindex="-1" style="background:var(--sand)"></div>
           </div>
         </div>
@@ -406,9 +238,9 @@
           <div class="timeline">
             <h3>What happens next</h3>
             <div class="tl-item done"><span class="tl-dot">✓</span><div><b>Application submitted</b><small id="tl-submitted">Just now</small></div></div>
-            <div class="tl-item"><span class="tl-dot">2</span><div><b>Identity verification</b><small>Each listed owner receives a secure email link to verify their identity.</small></div></div>
-            <div class="tl-item"><span class="tl-dot">3</span><div><b>Underwriting review</b><small>Typically 1–2 business days. We'll email you if we need anything else.</small></div></div>
-            <div class="tl-item"><span class="tl-dot">4</span><div><b>Account activation</b><small>Live API keys are enabled and payouts begin.</small></div></div>
+            <div class="tl-item"><span class="tl-dot">2</span><div><b>Identity verification</b><small>You'll receive a secure email link to finish verifying your identity.</small></div></div>
+            <div class="tl-item"><span class="tl-dot">3</span><div><b>Account review</b><small>Typically 1–2 business days. We'll email you if we need anything else.</small></div></div>
+            <div class="tl-item"><span class="tl-dot">4</span><div><b>Account activation</b><small>Your account is enabled and payouts begin.</small></div></div>
           </div>
           <div style="display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap">
             <a href="index.html" class="btn btn-primary">Back to home</a>
@@ -424,26 +256,6 @@
     </form>
   </main>
 </div>
-
-<template id="owner-template">
-  <div class="owner-card" data-owner>
-    <div class="owner-head">
-      <h4><span class="avatar" data-initials>1</span><span data-owner-title>Owner 1</span></h4>
-      <button type="button" class="link-btn danger" data-remove-owner>Remove</button>
-    </div>
-    <div class="grid g-2">
-      <div class="field"><label>First name</label><input class="input" data-name="oFirst" required><span class="error-msg">Required.</span></div>
-      <div class="field"><label>Last name</label><input class="input" data-name="oLast" required><span class="error-msg">Required.</span></div>
-      <div class="field"><label>Title</label><input class="input" data-name="oTitle" placeholder="e.g. CEO, Managing Member" required><span class="error-msg">Required.</span></div>
-      <div class="field"><label>Ownership</label><div class="input-group"><input class="input has-suffix" data-name="oPct" type="number" min="0" max="100" required data-validate="pct"><span class="suffix">%</span></div><span class="error-msg">Enter 0–100.</span></div>
-      <div class="field"><label>Date of birth</label><input class="input" data-name="oDob" type="date" required data-validate="adult"><span class="error-msg">Owner must be at least 18.</span></div>
-      <div class="field"><label>SSN — last 4 digits</label><input class="input" data-name="oSsn4" inputmode="numeric" maxlength="4" placeholder="••••" required data-validate="ssn4" data-sensitive style="font-family:var(--mono)"><span class="error-msg">Enter 4 digits.</span></div>
-      <div class="field span-all"><label>Email</label><input class="input" data-name="oEmail" type="email" required data-validate="email"><span class="hint">Verification link will be sent here.</span><span class="error-msg">Enter a valid email.</span></div>
-      <div class="field span-all"><label>Home address</label><input class="input" data-name="oAddr" placeholder="Street, city, state, ZIP" required><span class="error-msg">Required.</span></div>
-    </div>
-    <label class="checkline" style="margin-top:6px"><input type="checkbox" data-name="oControl"><span>This person has significant responsibility for managing the business (e.g. CEO, CFO, managing member)</span></label>
-  </div>
-</template>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <!-- Forminit form backend SDK (global: Forminit) — loaded before the handler -->

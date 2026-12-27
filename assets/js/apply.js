@@ -1,4 +1,4 @@
-/* Zen Payments — Merchant application wizard
+/* Zen Payments — Identity verification application wizard
  * On submit, the application is sent to the Forminit form backend (forminit.com)
  * via its SDK, mapped to fi-* field names. The account password is never sent.
  * Draft progress is kept in localStorage, excluding every sensitive field and all uploads.
@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const DRAFT_KEY = 'zen.application.draft.v1';
+  const DRAFT_KEY = 'zen.application.draft.v2';
   const STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
   const STATE_NAMES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
 
@@ -31,8 +31,6 @@
     clearTimeout(toast._t);
     toast._t = setTimeout(() => t.classList.remove('show'), 2400);
   };
-  const money = v => Number(String(v || '').replace(/[^0-9.]/g, '')) || 0;
-  const fmtMoney = n => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* ---------- Populate state selects ---------- */
@@ -51,27 +49,15 @@
       if (d.length < 4) return d;
       if (d.length < 7) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
       return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
-    },
-    ein(v) {
-      const d = digits(v).slice(0, 9);
-      return d.length > 2 ? `${d.slice(0, 2)}-${d.slice(2)}` : d;
-    },
-    money(v) {
-      const clean = String(v).replace(/[^0-9.]/g, '');
-      const [i, f] = clean.split('.');
-      const int = (i || '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      return f !== undefined ? `${int}.${f.slice(0, 2)}` : int;
     }
   };
   document.addEventListener('input', e => {
     const el = e.target;
-    if (el.dataset && el.dataset.mask && masks[el.dataset.mask]) {
-      el.value = masks[el.dataset.mask](el.value);
-    }
-    if (el.id === 'zip' || el.id === 'opZip') {
+    if (el.dataset && el.dataset.mask && masks[el.dataset.mask]) el.value = masks[el.dataset.mask](el.value);
+    if (el.id === 'zip') {
       const d = digits(el.value).slice(0, 9);
       el.value = d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
-    } else if (['routing', 'accountNumber', 'accountNumber2'].includes(el.id) || el.dataset.name === 'oSsn4') {
+    } else if (el.id === 'routing' || el.id === 'accountNumber' || el.id === 'accountNumber2' || el.id === 'ssn4') {
       el.value = digits(el.value).slice(0, Number(el.maxLength) > 0 ? el.maxLength : 17);
     }
   });
@@ -84,12 +70,6 @@
     const prefix = Number(r.slice(0, 2));
     const prefixOk = (prefix >= 0 && prefix <= 12) || (prefix >= 21 && prefix <= 32) || (prefix >= 61 && prefix <= 72) || prefix === 80;
     return sum % 10 === 0 && prefixOk && r !== '000000000';
-  }
-  function einValid(v) {
-    const d = digits(v);
-    if (d.length !== 9) return false;
-    const invalidPrefixes = ['00', '07', '08', '09', '17', '18', '19', '28', '29', '49', '69', '70', '78', '79', '89', '96', '97'];
-    return !invalidPrefixes.includes(d.slice(0, 2));
   }
   function passwordScore(p) {
     let s = 0;
@@ -113,13 +93,7 @@
   function validateField(el) {
     const field = el.closest('.field');
     if (!field || el.closest('[hidden]')) return true;
-    let required = el.hasAttribute('required');
-    const reqIf = el.dataset.reqIf;
-    if (reqIf) {
-      const neg = reqIf.startsWith('!');
-      const ref = form.elements[reqIf.replace('!', '')];
-      required = neg ? !ref.checked : ref.checked;
-    }
+    const required = el.hasAttribute('required');
     const v = (el.value || '').trim();
     let ok = true;
 
@@ -133,20 +107,12 @@
         case 'phone': ok = /^[2-9]\d{2}[2-9]\d{6}$/.test(digits(v)); break;
         case 'password': ok = v.length >= 10 && /\d/.test(v) && /[^A-Za-z0-9]/.test(v); break;
         case 'match': ok = v === (form.elements[arg].value || '').trim(); break;
-        case 'ein': ok = einValid(v); break;
-        case 'pastdate': { const d = new Date(v); ok = !isNaN(d) && d <= new Date() && d.getFullYear() > 1800; break; }
-        case 'url': try { const u = new URL(v.startsWith('http') ? v : 'https://' + v); ok = /\./.test(u.hostname); } catch { ok = false; } break;
-        case 'minlen': ok = v.length >= Number(arg); break;
         case 'nopobox': ok = !/\b(p\.?\s*o\.?\s*box|post\s*office\s*box)\b/i.test(v); break;
         case 'zip': ok = /^\d{5}(-\d{4})?$/.test(v); break;
-        case 'descriptor': ok = /^[A-Za-z0-9 .\-]{5,22}$/.test(v) && /[A-Za-z]/.test(v); break;
-        case 'money': ok = money(v) > 0; break;
-        case 'maxticket': ok = money(v) > 0 && money(v) >= money(form.elements.avgTicket.value); break;
         case 'aba': ok = abaValid(v); break;
         case 'acct': ok = /^\d{4,17}$/.test(v); break;
-        case 'pct': ok = Number(v) >= 0 && Number(v) <= 100; break;
-        case 'adult': { const a = ageFrom(v); ok = a >= 18 && a < 120; break; }
         case 'ssn4': ok = /^\d{4}$/.test(v); break;
+        case 'adult': { const a = ageFrom(v); ok = a >= 18 && a < 120; break; }
         case 'signature': {
           const norm = s => s.toLowerCase().replace(/[^a-z]/g, '');
           const expected = norm(form.elements.firstName.value + form.elements.lastName.value);
@@ -161,15 +127,6 @@
     return ok;
   }
 
-  function validateGroup(name, panel, errKey) {
-    const inputs = $$(`input[name="${name}"]`, panel);
-    if (!inputs.length) return true;
-    const ok = inputs.some(i => i.checked);
-    const err = $(`[data-error-for="${errKey || name}"]`, panel);
-    if (err) err.style.display = ok ? 'none' : 'block';
-    return ok;
-  }
-
   function validateStep(i) {
     const panel = panels[i];
     let ok = true;
@@ -179,22 +136,11 @@
       if (!validateField(el)) { ok = false; firstBad = firstBad || el; }
     });
 
-    // Groups
-    const groups = { 1: ['entityType'], 4: ['products', 'terminated'], 6: ['plan'] }[i] || [];
-    groups.forEach(g => { if (!validateGroup(g, panel)) { ok = false; firstBad = firstBad || $(`[data-group="${g}"]`, panel); } });
-
     if (i === 3) {
-      const r = validateOwners();
-      if (!r) { ok = false; firstBad = firstBad || $('#owners'); }
-    }
-    if (i === 6) {
       const badDoc = validateDocuments(panel);
       if (badDoc) { ok = false; firstBad = firstBad || badDoc; }
     }
     if (i === 4) {
-      if (!updateSplit()) { ok = false; firstBad = firstBad || $('#split-total'); }
-    }
-    if (i === 7) {
       const boxes = $$('input[name^="agree"]', panel);
       const allOk = boxes.every(b => b.checked);
       boxes.forEach(b => b.closest('.checkline').classList.toggle('invalid', !b.checked));
@@ -219,9 +165,7 @@
     const el = e.target;
     const field = el.closest('.field');
     if (field && field.classList.contains('invalid')) validateField(el);
-    if (el.type === 'radio' || el.type === 'checkbox') {
-      const err = $(`[data-error-for="${el.name}"]`);
-      if (err && el.checked) err.style.display = 'none';
+    if (el.type === 'checkbox') {
       const line = el.closest('.checkline');
       if (line && el.checked) line.classList.remove('invalid');
     }
@@ -245,50 +189,6 @@
     });
   });
 
-  /* ---------- Entity type adjustments ---------- */
-  function onEntityChange() {
-    const v = (form.elements.entityType.value || '');
-    const sole = v === 'Sole proprietorship';
-    $('#ein-label').textContent = sole ? 'EIN or SSN' : 'Employer Identification Number (EIN)';
-    $('#ein-hint').textContent = sole ? 'Sole proprietors without an EIN may use their SSN.' : '9 digits, issued by the IRS.';
-    form.elements.ein.dataset.validate = sole ? 'ninedigits' : 'ein';
-    form.elements.ein.dataset.mask = sole ? '' : 'ein';
-  }
-  // Extra validator for SSN-or-EIN
-  const _vf = validateField;
-  validateField = function (el) { // eslint-disable-line no-func-assign
-    if (el.dataset.validate === 'ninedigits') {
-      const f = el.closest('.field');
-      const ok = digits(el.value).length === 9;
-      f.classList.toggle('invalid', !ok); f.classList.toggle('valid', ok);
-      return ok;
-    }
-    return _vf(el);
-  };
-  $$('input[name="entityType"]').forEach(r => r.addEventListener('change', onEntityChange));
-
-  /* ---------- Description counter ---------- */
-  const desc = form.elements.description;
-  const updateCount = () => { $('#desc-count').textContent = desc.value.length; };
-  desc.addEventListener('input', updateCount);
-
-  /* ---------- Operating address toggle ---------- */
-  const same = $('#sameOperating');
-  const opWrap = $('#operating-wrap');
-  const syncOp = () => { opWrap.hidden = same.checked; };
-  same.addEventListener('change', syncOp);
-
-  /* ---------- Descriptor auto-suggest ---------- */
-  form.elements.legalName.addEventListener('change', () => {
-    const d = form.elements.descriptor;
-    if (!d.value) {
-      const base = (form.elements.dba.value || form.elements.legalName.value)
-        .replace(/,?\s*(inc|llc|corp|co|ltd|l\.l\.c)\.?$/i, '').replace(/[^A-Za-z0-9 .\-]/g, '').trim().toUpperCase().slice(0, 22);
-      d.value = base;
-    }
-    if (!form.elements.accountHolder.value) form.elements.accountHolder.value = form.elements.legalName.value;
-  });
-
   /* ---------- Routing number feedback ---------- */
   form.elements.routing.addEventListener('input', e => {
     const v = e.target.value;
@@ -296,98 +196,6 @@
     if (v.length === 9 && abaValid(v)) { hint.textContent = '✓ Valid routing number format'; hint.style.color = 'var(--jade)'; }
     else { hint.textContent = 'Found at the bottom-left of a check.'; hint.style.color = ''; }
   });
-
-  /* ---------- Processing split ---------- */
-  function updateSplit() {
-    const vals = $$('[data-split]').map(i => Number(i.value) || 0);
-    const total = vals.reduce((a, b) => a + b, 0);
-    const box = $('#split-total');
-    box.querySelector('b').textContent = total + '%';
-    box.classList.toggle('good', total === 100);
-    box.classList.toggle('bad', total !== 100);
-    box.querySelector('span').textContent = total === 100 ? 'Total' : 'Total must equal 100%';
-    return total === 100;
-  }
-  $$('[data-split]').forEach(i => i.addEventListener('input', updateSplit));
-
-  /* ---------- Owners ---------- */
-  const ownersEl = $('#owners');
-  const tpl = $('#owner-template');
-
-  function renumberOwners() {
-    $$('[data-owner]', ownersEl).forEach((card, idx) => {
-      card.querySelector('[data-owner-title]').textContent = idx === 0 ? 'Owner 1 (you)' : `Owner ${idx + 1}`;
-      const f = card.querySelector('[data-name="oFirst"]').value, l = card.querySelector('[data-name="oLast"]').value;
-      card.querySelector('[data-initials]').textContent = (f[0] || '') + (l[0] || '') || idx + 1;
-      card.querySelector('[data-remove-owner]').hidden = idx === 0;
-    });
-    $('#add-owner').hidden = $$('[data-owner]', ownersEl).length >= 4;
-  }
-  function addOwner(data) {
-    const node = tpl.content.firstElementChild.cloneNode(true);
-    if (data) {
-      $$('[data-name]', node).forEach(i => {
-        const k = i.dataset.name;
-        if (k in data) { if (i.type === 'checkbox') i.checked = !!data[k]; else i.value = data[k]; }
-      });
-    }
-    node.querySelector('[data-remove-owner]').addEventListener('click', () => { node.remove(); renumberOwners(); saveDraft(); });
-    node.addEventListener('input', () => renumberOwners());
-    ownersEl.appendChild(node);
-    renumberOwners();
-    return node;
-  }
-  $('#add-owner').addEventListener('click', () => {
-    const n = addOwner();
-    n.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(() => n.querySelector('input').focus({ preventScroll: true }), 300);
-  });
-
-  function validateOwners() {
-    let ok = true;
-    const cards = $$('[data-owner]', ownersEl);
-    let pctTotal = 0, control = false;
-    cards.forEach(card => {
-      $$('.input', card).forEach(i => { if (!validateField(i)) ok = false; });
-      pctTotal += Number(card.querySelector('[data-name="oPct"]').value) || 0;
-      if (card.querySelector('[data-name="oControl"]').checked) control = true;
-    });
-    if (pctTotal > 100) { ok = false; toast('Total ownership cannot exceed 100%.'); }
-    if (!control) {
-      ok = false;
-      toast('Mark at least one person with significant management responsibility.');
-      cards[0] && cards[0].querySelector('[data-name="oControl"]').closest('.checkline').classList.add('invalid');
-    } else {
-      $$('[data-name="oControl"]', ownersEl).forEach(c => c.closest('.checkline').classList.remove('invalid'));
-    }
-    const cert = $('#ownersCertified');
-    $('#owners-certify-line').classList.toggle('invalid', !cert.checked);
-    if (!cert.checked) ok = false;
-    return ok;
-  }
-  function ownersData(includeSensitive) {
-    return $$('[data-owner]', ownersEl).map(card => {
-      const o = {};
-      $$('[data-name]', card).forEach(i => {
-        if (!includeSensitive && i.hasAttribute('data-sensitive')) return;
-        o[i.dataset.name] = i.type === 'checkbox' ? i.checked : i.value;
-      });
-      return o;
-    });
-  }
-  function prefillFirstOwner() {
-    const first = $('[data-owner]', ownersEl);
-    if (!first) return;
-    const set = (k, v) => { const i = first.querySelector(`[data-name="${k}"]`); if (i && !i.value) i.value = v; };
-    set('oFirst', form.elements.firstName.value);
-    set('oLast', form.elements.lastName.value);
-    set('oEmail', form.elements.email.value);
-    const role = form.elements.jobTitle.value;
-    if (role && !/other/i.test(role)) set('oTitle', role.split(' / ')[0]);
-    const entity = form.elements.entityType.value;
-    if (/Sole|Single-member/.test(entity)) set('oPct', '100');
-    renumberOwners();
-  }
 
   /* ---------- Document uploads ---------- */
   // Files are held in memory only (never written to localStorage) until submission.
@@ -400,11 +208,8 @@
     d.setMonth(d.getMonth() - Number(offset));
     return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   };
-  // Label the statement slots with the last 3 full calendar months
   $$('[data-month-label]').forEach(el => { el.textContent = monthName(el.dataset.monthLabel); });
-  $$('.dropzone[data-month-offset]').forEach(dz => {
-    dz.dataset.docLabel = `Bank statement — ${monthName(dz.dataset.monthOffset)}`;
-  });
+  $$('.dropzone[data-month-offset]').forEach(dz => { dz.dataset.docLabel = `Bank statement — ${monthName(dz.dataset.monthOffset)}`; });
 
   $$('.dropzone').forEach(dz => {
     const input = dz.querySelector('input[type=file]');
@@ -431,10 +236,7 @@
     ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
     dz.addEventListener('drop', e => {
       const files = e.dataTransfer && e.dataTransfer.files;
-      if (files && files.length) {
-        if (files.length > 1) toast('One file per slot — we used the first file.');
-        accept(files[0]);
-      }
+      if (files && files.length) { if (files.length > 1) toast('One file per slot — we used the first file.'); accept(files[0]); }
     });
   });
 
@@ -470,7 +272,7 @@
   function collect(includeSensitive) {
     const data = {};
     Array.from(form.elements).forEach(el => {
-      if (!el.name || el.type === 'file' || el.closest('[data-owner]')) return;
+      if (!el.name || el.type === 'file') return;
       if (!includeSensitive && (el.hasAttribute('data-sensitive') || el.type === 'password' || el.name === 'signature')) return;
       if (el.type === 'checkbox') {
         if ($$(`input[name="${el.name}"]`, form).length > 1) {
@@ -481,12 +283,11 @@
         if (el.checked) data[el.name] = el.value;
       } else data[el.name] = el.value;
     });
-    data.owners = ownersData(includeSensitive);
     return data;
   }
   let saveTimer;
   function saveDraft() {
-    if (submitted) return; // never re-save a draft once the application is submitted
+    if (submitted) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try {
@@ -505,23 +306,32 @@
     let raw;
     try { raw = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) { raw = null; }
     if (!raw || !raw.data) return false;
-    const d = raw.data;
-    Object.entries(d).forEach(([k, v]) => {
-      if (k === 'owners') return;
-      const els = $$(`[name="${k}"]`, form);
-      els.forEach(el => {
-        if (el.closest('[data-owner]')) return;
+    Object.entries(raw.data).forEach(([k, v]) => {
+      $$(`[name="${k}"]`, form).forEach(el => {
         if (el.type === 'checkbox') el.checked = Array.isArray(v) ? v.includes(el.value) : !!v;
         else if (el.type === 'radio') el.checked = el.value === v;
         else el.value = v;
       });
     });
-    (d.owners || []).forEach(o => addOwner(o));
     maxReached = Math.min(raw.maxReached || 0, TOTAL - 1);
-    // Sensitive fields (password, tax ID, bank numbers) aren't stored, so the user resumes at step 1
+    // Sensitive fields (password, SSN, bank numbers) aren't stored, so the user resumes at step 1
     current = 0;
     toast('Welcome back — we restored your saved progress. Sensitive fields need to be re-entered.');
     return true;
+  }
+
+  /* ---------- Prefills ---------- */
+  function prefillIdentity() {
+    const f = form.elements;
+    if (!f.idFirstName.value) f.idFirstName.value = f.firstName.value;
+    if (!f.idLastName.value) f.idLastName.value = f.lastName.value;
+  }
+  function prefillPayout() {
+    const f = form.elements;
+    if (!f.accountHolder.value) {
+      const nm = `${f.idFirstName.value || f.firstName.value} ${f.idLastName.value || f.lastName.value}`.trim();
+      f.accountHolder.value = nm;
+    }
   }
 
   /* ---------- Review ---------- */
@@ -529,27 +339,19 @@
   function renderReview() {
     const f = form.elements;
     const val = n => (f[n] && f[n].value) ? f[n].value : '—';
-    const products = $$('input[name="products"]:checked').map(i => i.value).join(', ') || '—';
-    const owners = ownersData(true);
-    const addr = [val('addr1'), f.addr2.value, `${val('city')}, ${val('state')} ${val('zip')}`].filter(Boolean).join(', ');
-    const industryText = f.industry.selectedOptions[0] ? f.industry.selectedOptions[0].textContent : '—';
+    const residential = [val('addr1'), f.addr2.value, `${val('city')}, ${val('state')} ${val('zip')}`].filter(Boolean).join(', ');
+    const docLabel = name => { const u = uploads.get(name); return u ? `✓ ${u.file.name}` : 'Missing'; };
     const sec = (title, step, rows) => `
       <div class="review-section">
         <div class="rhead"><h4>${esc(title)}</h4><button type="button" class="link-btn" data-goto="${step}">Edit</button></div>
         <dl class="review-dl">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       </div>`;
-    const html = [
-      sec('Account', 0, [['Applicant', `${val('firstName')} ${val('lastName')}`], ['Role', val('jobTitle')], ['Email', val('email')], ['Phone', val('phone')]]),
-      sec('Business', 1, [['Legal name', val('legalName')], ['DBA', f.dba.value || '—'], ['Structure', f.entityType.value || '—'], ['Tax ID', mask(digits(f.ein.value))], ['Established', val('incDate')], ['State of formation', val('incState')], ['Industry', industryText], ['Website', val('website')]]),
-      sec('Address & contact', 2, [['Registered address', addr], ['Operating address', same.checked ? 'Same as registered' : [val('opAddr1'), val('opCity'), val('opState'), val('opZip')].join(', ')], ['Support email', val('supportEmail')], ['Statement descriptor', val('descriptor').toUpperCase()]]),
-      sec('Owners', 3, owners.flatMap((o, i) => [[`Owner ${i + 1}`, `${o.oFirst} ${o.oLast} · ${o.oTitle}`], ['Ownership / SSN', `${o.oPct || 0}% · SSN ${mask(o.oSsn4)}${o.oControl ? ' · Control person' : ''}`]])),
-      sec('Processing', 4, [['Products', products], ['Monthly volume', fmtMoney(money(f.monthlyVolume.value))], ['Average / largest ticket', `${fmtMoney(money(f.avgTicket.value))} / ${fmtMoney(money(f.maxTicket.value))}`], ['Channel split', `${f.pctOnline.value}% online · ${f.pctInPerson.value}% in person · ${f.pctKeyed.value}% keyed`], ['Fulfillment', val('fulfillment')], ['Refund policy', val('refundPolicy')]]),
-      sec('Payouts', 5, [['Account holder', val('accountHolder')], ['Account type', val('accountType')], ['Routing number', val('routing')], ['Account number', mask(f.accountNumber.value)], ['Schedule', f.payoutSchedule.value || 'Daily']]),
-      sec('Plan', 6, [['Selected plan', f.plan.value || '—'], ['Referral', f.referral.value || '—']]),
-      sec('Documents', 6, $$('.dropzone').filter(dz => uploads.has(dz.querySelector('input').name) || dz.hasAttribute('data-required'))
-        .map(dz => { const u = uploads.get(dz.querySelector('input').name); return [dz.dataset.docLabel, u ? `✓ ${u.file.name}` : 'Missing']; }))
+    $('#review').innerHTML = [
+      sec('Account', 0, [['Name', `${val('firstName')} ${val('lastName')}`], ['Email', val('email')], ['Phone', val('phone')]]),
+      sec('Identity', 1, [['Legal name', `${val('idFirstName')} ${val('idLastName')}`], ['Date of birth', val('dob')], ['SSN (last 4)', mask(f.ssn4.value)], ['Residential address', residential]]),
+      sec('Payout account', 2, [['Account holder', val('accountHolder')], ['Account type', val('accountType')], ['Routing number', val('routing')], ['Account number', mask(f.accountNumber.value)], ['Schedule', f.payoutSchedule.value || 'Daily']]),
+      sec('Documents', 3, [["Driver's license (front)", docLabel('docLicenseFront')], ["Driver's license (back)", docLabel('docLicenseBack')], ['Bank statement 1', docLabel('docStatement1')], ['Bank statement 2', docLabel('docStatement2')], ['Bank statement 3', docLabel('docStatement3')]])
     ].join('');
-    $('#review').innerHTML = html;
     $$('#review [data-goto]').forEach(b => b.addEventListener('click', () => go(Number(b.dataset.goto))));
     $('#signDate').value = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   }
@@ -559,9 +361,9 @@
     panels.forEach((p, i) => p.classList.toggle('active', i === current));
     stepperItems.forEach((li, i) => {
       li.classList.toggle('active', i === current);
-      li.classList.toggle('done', i < maxReached && i !== current || (i < current));
+      li.classList.toggle('done', i < current);
       li.classList.toggle('clickable', i <= maxReached);
-      li.querySelector('.num').textContent = (li.classList.contains('done') && i !== current) ? '✓' : i + 1;
+      li.querySelector('.num').textContent = (i < current) ? '✓' : i + 1;
     });
     const pct = Math.round((current / TOTAL) * 100);
     $('#progress-bar').style.width = Math.max(4, pct) + '%';
@@ -569,9 +371,10 @@
     $('#progress-pct').textContent = `${pct}% complete`;
     backBtn.style.visibility = current === 0 ? 'hidden' : 'visible';
     nextBtn.innerHTML = current === TOTAL - 1 ? 'Submit application <span class="arrow">→</span>' : 'Continue <span class="arrow">→</span>';
-    if (current === 3) prefillFirstOwner();
-    if (current === 6) {
-      const n = `${form.elements.firstName.value} ${form.elements.lastName.value}`.trim();
+    if (current === 1) prefillIdentity();
+    if (current === 2) prefillPayout();
+    if (current === 3) {
+      const n = `${form.elements.idFirstName.value || form.elements.firstName.value} ${form.elements.idLastName.value || form.elements.lastName.value}`.trim();
       $$('[data-applicant-name]').forEach(el => { el.textContent = n || 'you'; });
     }
     if (current === TOTAL - 1) renderReview();
@@ -608,107 +411,49 @@
   let submitted = false;
 
   const onlyDigits = v => (v || '').replace(/\D/g, '');
-  // US numbers to E.164 (+1XXXXXXXXXX); Forminit requires a + and country code on phone fields.
   const toE164 = v => { const d = onlyDigits(v).replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? '+1' + d : (d ? '+' + d : ''); };
-  const deCurly = v => (v || '').replace(/[\u2018\u2019]/g, "'"); // curly apostrophes reject sender names
+  const deCurly = v => (v || '').replace(/[\u2018\u2019]/g, "'");
 
-  // Build the Forminit payload by hand so files (held in `uploads`) and the repeatable owner
-  // cards (which use data-name, not name) are included — and so the account PASSWORD is never
-  // sent (Forminit must not receive passwords; https://forminit.com/setup.md, Ground rules).
+  // Build the Forminit payload by hand so files (held in `uploads`) are included — and so the
+  // account PASSWORD is never sent (Forminit must not receive passwords; forminit.com/setup.md).
   function buildForminitData() {
     const f = form.elements;
     const fd = new FormData();
     const add = (key, val) => { if (val !== undefined && val !== null && String(val).trim() !== '') fd.append(key, String(val)); };
 
-    // Applicant (the person submitting) — Forminit sender fields
-    add('fi-sender-firstName', deCurly(f.firstName.value));
-    add('fi-sender-lastName', deCurly(f.lastName.value));
+    // Applicant / account holder — Forminit sender fields (also the identity subject)
+    add('fi-sender-firstName', deCurly(f.idFirstName.value || f.firstName.value));
+    add('fi-sender-lastName', deCurly(f.idLastName.value || f.lastName.value));
     add('fi-sender-email', f.email.value);
     add('fi-sender-phone', toE164(f.phone.value));
+    add('fi-sender-address', f.addr1.value);
+    add('fi-sender-address2', f.addr2.value);
+    add('fi-sender-city', f.city.value);
+    add('fi-sender-postcode', f.zip.value);
     add('fi-sender-country', 'US');
-    add('fi-sender-position', f.jobTitle.value);
     add('fi-checkbox-marketingOptIn', f.marketingOptIn.checked ? 'yes' : '');
 
-    // Business
-    add('fi-radio-entityType', f.entityType.value);
-    add('fi-text-legalName', f.legalName.value);
-    add('fi-text-dba', f.dba.value);
-    add('fi-text-taxId', f.ein.value);
-    add('fi-date-establishedDate', f.incDate.value);
-    add('fi-text-stateOfFormation', f.incState.value);
-    add('fi-select-employees', f.employees.value);
-    add('fi-select-industry', f.industry.selectedOptions[0] ? f.industry.selectedOptions[0].textContent : f.industry.value);
-    add('fi-text-industryMcc', f.industry.value);
-    add('fi-url-website', f.website.value);
-    add('fi-text-businessDescription', f.description.value);
+    // Identity
+    add('fi-text-residentialState', f.state.value);
+    add('fi-date-dateOfBirth', f.dob.value);
+    add('fi-text-ssnLast4', f.ssn4.value);
 
-    // Address & contact
-    add('fi-text-registeredAddress', [f.addr1.value, f.addr2.value].filter(Boolean).join(', '));
-    add('fi-text-city', f.city.value);
-    add('fi-text-state', f.state.value);
-    add('fi-text-zip', f.zip.value);
-    add('fi-checkbox-operatingSameAsRegistered', f.sameOperating.checked ? 'yes' : '');
-    if (!f.sameOperating.checked) {
-      add('fi-text-operatingAddress', [f.opAddr1.value, f.opAddr2.value, f.opCity.value, f.opState.value, f.opZip.value].filter(Boolean).join(', '));
-    }
-    add('fi-email-supportEmail', f.supportEmail.value);
-    add('fi-phone-supportPhone', toE164(f.supportPhone.value));
-    add('fi-text-statementDescriptor', (f.descriptor.value || '').toUpperCase());
-
-    // Beneficial owners (1–4) — numbered so each fi-* name is unique
-    const owners = $$('[data-owner]', ownersEl);
-    add('fi-number-ownerCount', String(owners.length));
-    owners.forEach((card, idx) => {
-      const i = idx + 1;
-      const g = n => { const el = card.querySelector(`[data-name="${n}"]`); return el ? el.value : ''; };
-      const ctrl = card.querySelector('[data-name="oControl"]');
-      add(`fi-text-owner${i}_firstName`, deCurly(g('oFirst')));
-      add(`fi-text-owner${i}_lastName`, deCurly(g('oLast')));
-      add(`fi-text-owner${i}_title`, g('oTitle'));
-      add(`fi-number-owner${i}_ownershipPct`, onlyDigits(g('oPct')));
-      add(`fi-date-owner${i}_dob`, g('oDob'));
-      add(`fi-text-owner${i}_ssnLast4`, g('oSsn4'));
-      add(`fi-email-owner${i}_email`, g('oEmail'));
-      add(`fi-text-owner${i}_homeAddress`, g('oAddr'));
-      add(`fi-checkbox-owner${i}_controlPerson`, ctrl && ctrl.checked ? 'yes' : '');
-    });
-    add('fi-checkbox-ownersCertified', f.ownersCertified.checked ? 'yes' : '');
-
-    // Processing
-    $$('input[name="products"]:checked').forEach(cb => fd.append('fi-checkbox-products[]', cb.value));
-    add('fi-text-monthlyVolume', f.monthlyVolume.value);
-    add('fi-text-avgTicket', f.avgTicket.value);
-    add('fi-text-maxTicket', f.maxTicket.value);
-    add('fi-number-pctOnline', f.pctOnline.value);
-    add('fi-number-pctInPerson', f.pctInPerson.value);
-    add('fi-number-pctKeyed', f.pctKeyed.value);
-    add('fi-select-fulfillment', f.fulfillment.value);
-    add('fi-select-refundPolicy', f.refundPolicy.value);
-    add('fi-select-refundRate', f.refundRate.value);
-    add('fi-text-previousProcessor', f.prevProcessor.value);
-    add('fi-radio-priorTermination', f.terminated.value);
-
-    // Payouts
+    // Payout account
     add('fi-text-accountHolder', f.accountHolder.value);
     add('fi-text-routingNumber', f.routing.value);
     add('fi-select-accountType', f.accountType.value);
     add('fi-text-bankAccountNumber', f.accountNumber.value);
     add('fi-radio-payoutSchedule', f.payoutSchedule.value);
 
-    // Plan & referral
-    add('fi-radio-plan', f.plan.value);
-    add('fi-select-referral', f.referral.value);
-    add('fi-text-promoCode', f.promo.value);
-
     // Agreements & signature
-    ['agreeTerms', 'agreeVerify', 'agreeAccurate', 'agreeProhibited'].forEach(n => add('fi-checkbox-' + n, f[n].checked ? 'yes' : ''));
+    ['agreeTerms', 'agreeVerify', 'agreeAccurate'].forEach(n => add('fi-checkbox-' + n, f[n].checked ? 'yes' : ''));
     add('fi-text-signature', deCurly(f.signature.value));
     add('fi-date-signedDate', new Date().toISOString().slice(0, 10));
 
     // Documents (held in memory in `uploads`, one file per slot)
     const fileNames = {
-      docStatement1: 'fi-file-bankStatement1', docStatement2: 'fi-file-bankStatement2', docStatement3: 'fi-file-bankStatement3',
-      docLicenseFront: 'fi-file-licenseFront', docLicenseBack: 'fi-file-licenseBack', docEin: 'fi-file-einLetter'
+      docLicenseFront: 'fi-file-licenseFront', docLicenseBack: 'fi-file-licenseBack',
+      docStatement1: 'fi-file-bankStatement1', docStatement2: 'fi-file-bankStatement2', docStatement3: 'fi-file-bankStatement3'
     };
     Object.entries(fileNames).forEach(([k, name]) => { const u = uploads.get(k); if (u && u.file) fd.append(name, u.file); });
 
@@ -717,13 +462,11 @@
 
   function forminitError(error) {
     const FIELD_ERRORS = {
-      'sender.firstName': 'Please check the applicant first name — use only letters, spaces, hyphens, apostrophes and periods.',
-      'sender.lastName': 'Please check the applicant last name — use only letters, spaces, hyphens, apostrophes and periods.',
-      'sender.email': 'Please enter a valid applicant email address.',
-      'sender.phone': 'Please enter a valid applicant phone number with its country code.',
-      'supportEmail': 'Please enter a valid support email address.',
-      'supportPhone': 'Please enter a valid support phone number with its country code.',
-      'website': 'Please enter a full website address, like https://example.com.'
+      'sender.firstName': 'Please check your legal first name — use only letters, spaces, hyphens, apostrophes and periods.',
+      'sender.lastName': 'Please check your legal last name — use only letters, spaces, hyphens, apostrophes and periods.',
+      'sender.email': 'Please enter a valid email address.',
+      'sender.phone': 'Please enter a valid phone number with its country code.',
+      'dateOfBirth': 'Please enter a valid date of birth.'
     };
     const field = (error && error.fieldName) || (/['"]([^'"]+)['"]/.exec((error && error.message) || '') || [])[1];
     if (field && FIELD_ERRORS[field]) return FIELD_ERRORS[field];
@@ -737,9 +480,8 @@
     clearTimeout(saveTimer);
     try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
     $('#ref-id').textContent = ref;
-    $('#success-msg').textContent = `Thanks, ${f.firstName.value}. We've received the application for ${f.dba.value || f.legalName.value}. A confirmation will be sent to ${f.email.value}.`;
+    $('#success-msg').textContent = `Thanks, ${f.firstName.value}. We've received your application. A confirmation and your identity-verification link will be sent to ${f.email.value}.`;
     $('#tl-submitted').textContent = new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
-    // Clear sensitive values and uploaded files from memory after submission
     $$('[data-sensitive]').forEach(i => { i.value = ''; });
     uploads.forEach(u => { if (u.url) URL.revokeObjectURL(u.url); });
     uploads.clear();
@@ -757,10 +499,9 @@
 
   async function submitApplication() {
     const fd = buildForminitData();
-    // Forminit caps a request at 25 MB including fields; stop above 24 MB of files.
     let bytes = 0;
     fd.forEach(v => { if (v instanceof File) bytes += v.size; });
-    if (bytes > 24 * 1024 * 1024) { toast('Uploaded documents must total 24 MB or less — please remove or compress a file.'); go(6); return; }
+    if (bytes > 24 * 1024 * 1024) { toast('Uploaded documents must total 24 MB or less — please remove or compress a file.'); go(3); return; }
 
     sending = true;
     const label = nextBtn.innerHTML;
@@ -789,14 +530,6 @@
   $('#print-btn').addEventListener('click', () => window.print());
 
   /* ---------- Init ---------- */
-  const restored = restoreDraft();
-  if (!$('[data-owner]', ownersEl)) addOwner();
-  const planParam = new URLSearchParams(location.search).get('plan');
-  if (planParam) {
-    const r = $(`input[name="plan"][value="${planParam.charAt(0).toUpperCase() + planParam.slice(1).toLowerCase()}"]`);
-    if (r) r.checked = true;
-  }
-  onEntityChange(); syncOp(); updateSplit(); updateCount();
-  if (!restored) current = 0;
+  restoreDraft();
   render();
 })();
