@@ -31,11 +31,11 @@
       <li data-step="3"><span class="num">4</span><span>Owners<span class="sublabel">Beneficial owners & control</span></span></li>
       <li data-step="4"><span class="num">5</span><span>Processing<span class="sublabel">Volume & how you sell</span></span></li>
       <li data-step="5"><span class="num">6</span><span>Payouts<span class="sublabel">Bank account</span></span></li>
-      <li data-step="6"><span class="num">7</span><span>Plan & documents<span class="sublabel">Pricing and uploads</span></span></li>
+      <li data-step="6"><span class="num">7</span><span>Plan & documents<span class="sublabel">Pricing & required documents</span></span></li>
       <li data-step="7"><span class="num">8</span><span>Review & sign<span class="sublabel">Agreements</span></span></li>
     </ol>
     <div class="app-side-foot">
-      <div class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Sensitive fields (tax IDs, SSN, bank numbers) are never saved to your device's draft storage.</span></div>
+      <div class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Sensitive fields (tax IDs, SSN, bank numbers) and uploaded documents are never saved to your device's draft storage.</span></div>
       <div>Need help? <a href="index.html#faq">Read the FAQ</a></div>
     </div>
   </aside>
@@ -283,8 +283,8 @@
       <section class="step-panel" data-panel="6" aria-labelledby="h-s6">
         <div class="step-head">
           <span class="kicker">Step 7 · Plan & documents</span>
-          <h1 id="h-s6">Choose your plan</h1>
-          <p>No setup fees on any plan. You can switch plans any time after approval.</p>
+          <h1 id="h-s6">Choose your plan & upload documents</h1>
+          <p>No setup fees on any plan, and you can switch plans after approval. We also need 3 months of bank statements and your driver's license to verify your business and identity.</p>
         </div>
         <div class="card">
           <div class="tiles" data-group="plan">
@@ -295,12 +295,78 @@
           <p class="error-msg" data-error-for="plan" style="margin-top:10px">Select a plan.</p>
         </div>
         <div class="card">
-          <div class="card-head"><div><h3>Supporting documents <span class="opt" style="font-weight:400;color:var(--muted-2);font-size:.85rem">Optional — speeds up review</span></h3><p class="card-sub">PDF, PNG or JPG up to 10 MB each. Files stay on your device in this version and are listed for reference only.</p></div></div>
-          <div class="grid g-2">
-            <div><div class="field"><span class="label">EIN confirmation letter (CP 575 / 147C)</span></div><label class="dropzone" style="display:block;margin-top:8px"><input type="file" name="docEin" accept=".pdf,.png,.jpg,.jpeg" hidden><b>Click to upload</b><p>or drag and drop</p><div class="files"></div></label></div>
-            <div><div class="field"><span class="label">Recent bank statement</span></div><label class="dropzone" style="display:block;margin-top:8px"><input type="file" name="docBank" accept=".pdf,.png,.jpg,.jpeg" hidden><b>Click to upload</b><p>or drag and drop</p><div class="files"></div></label></div>
+          <div class="card-head"><div><h3>Bank statements <span class="req-tag">Required</span></h3><p class="card-sub">Upload your 3 most recent full months of statements for the payout account, <b>one file per month</b>. Statements must show the account holder name, account number and all pages.</p></div></div>
+          <div class="grid g-3 docs-grid">
+            <div class="doc-slot">
+              <div class="doc-label"><span data-month-label="1">Month 1</span> statement</div>
+              <label class="dropzone" data-required data-month-offset="1" data-doc-label="Bank statement 1">
+                <input type="file" name="docStatement1" accept=".pdf,.png,.jpg,.jpeg,.heic" hidden>
+                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
+                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
+              </label>
+              <p class="error-msg dz-error">This document is required.</p>
+            </div><div class="doc-slot">
+              <div class="doc-label"><span data-month-label="2">Month 2</span> statement</div>
+              <label class="dropzone" data-required data-month-offset="2" data-doc-label="Bank statement 2">
+                <input type="file" name="docStatement2" accept=".pdf,.png,.jpg,.jpeg,.heic" hidden>
+                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
+                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
+              </label>
+              <p class="error-msg dz-error">This document is required.</p>
+            </div><div class="doc-slot">
+              <div class="doc-label"><span data-month-label="3">Month 3</span> statement</div>
+              <label class="dropzone" data-required data-month-offset="3" data-doc-label="Bank statement 3">
+                <input type="file" name="docStatement3" accept=".pdf,.png,.jpg,.jpeg,.heic" hidden>
+                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
+                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
+              </label>
+              <p class="error-msg dz-error">This document is required.</p>
+            </div>
           </div>
         </div>
+
+        <div class="card">
+          <div class="card-head"><div><h3>Driver's license <span class="req-tag">Required</span></h3><p class="card-sub">A valid, unexpired U.S. driver's license for the applicant (<span data-applicant-name>you</span>). Upload clear, full-color photos of the front and the back, with all four corners visible.</p></div></div>
+          <div class="grid g-2 docs-grid">
+            <div class="doc-slot">
+              <div class="doc-label">Front of license</div>
+              <label class="dropzone" data-required data-doc-label="Driver's license (front)">
+                <input type="file" name="docLicenseFront" accept=".png,.jpg,.jpeg,.heic,.pdf" hidden>
+                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
+                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
+              </label>
+              <p class="error-msg dz-error">This document is required.</p>
+            </div><div class="doc-slot">
+              <div class="doc-label">Back of license</div>
+              <label class="dropzone" data-required data-doc-label="Driver's license (back)">
+                <input type="file" name="docLicenseBack" accept=".png,.jpg,.jpeg,.heic,.pdf" hidden>
+                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
+                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
+              </label>
+              <p class="error-msg dz-error">This document is required.</p>
+            </div>
+          </div>
+          <div class="notice neutral">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01" stroke-linecap="round"/></svg>
+            <span>Tips: lay the card flat on a dark surface, avoid glare and don't crop the edges. Expired licenses or photos of a screen can't be accepted.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h3>Additional documents <span class="opt" style="font-weight:400;color:var(--muted-2);font-size:.85rem">Optional — speeds up review</span></h3><p class="card-sub">PDF, PNG, JPG or HEIC up to 10 MB each.</p></div></div>
+          <div class="grid g-2 docs-grid">
+            <div class="doc-slot">
+              <div class="doc-label">EIN confirmation letter (CP 575 / 147C) <span class="opt">Optional</span></div>
+              <label class="dropzone" data-doc-label="EIN letter">
+                <input type="file" name="docEin" accept=".pdf,.png,.jpg,.jpeg,.heic" hidden>
+                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
+                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
+              </label>
+              <p class="error-msg dz-error">This document is required.</p>
+            </div>
+          </div>
+        </div>
+
         <div class="card">
           <div class="field"><label for="referral">How did you hear about Zen Payments? <span class="opt">Optional</span></label>
             <select class="input" id="referral" name="referral"><option value="">Select…</option><option>Search engine</option><option>Friend or colleague</option><option>Accelerator / incubator</option><option>Social media</option><option>Developer community</option><option>Podcast or newsletter</option><option>Other</option></select></div>

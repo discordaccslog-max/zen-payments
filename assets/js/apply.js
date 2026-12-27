@@ -186,6 +186,10 @@
       const r = validateOwners();
       if (!r) { ok = false; firstBad = firstBad || $('#owners'); }
     }
+    if (i === 6) {
+      const badDoc = validateDocuments(panel);
+      if (badDoc) { ok = false; firstBad = firstBad || badDoc; }
+    }
     if (i === 4) {
       if (!updateSplit()) { ok = false; firstBad = firstBad || $('#split-total'); }
     }
@@ -384,21 +388,82 @@
     renumberOwners();
   }
 
-  /* ---------- File inputs ---------- */
+  /* ---------- Document uploads ---------- */
+  // Files are held in memory only (never written to localStorage) until submission.
+  const uploads = new Map();
+  const MAX_BYTES = 10 * 1024 * 1024;
+  const OK_EXT = /\.(pdf|png|jpe?g|heic)$/i;
+  const monthName = offset => {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() - Number(offset));
+    return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  };
+  // Label the statement slots with the last 3 full calendar months
+  $$('[data-month-label]').forEach(el => { el.textContent = monthName(el.dataset.monthLabel); });
+  $$('.dropzone[data-month-offset]').forEach(dz => {
+    dz.dataset.docLabel = `Bank statement — ${monthName(dz.dataset.monthOffset)}`;
+  });
+
   $$('.dropzone').forEach(dz => {
     const input = dz.querySelector('input[type=file]');
-    const out = dz.querySelector('.files');
-    const show = files => {
-      const f = files && files[0];
-      if (!f) return;
-      if (f.size > 10 * 1024 * 1024) { toast('File is larger than 10 MB.'); input.value = ''; return; }
-      out.textContent = `✓ ${f.name} (${(f.size / 1024).toFixed(0)} KB)`;
+    const slot = dz.closest('.doc-slot');
+    const thumb = dz.querySelector('.dz-thumb');
+    const accept = file => {
+      if (!file) return;
+      if (!OK_EXT.test(file.name)) { toast('Please upload a PDF, PNG, JPG or HEIC file.'); input.value = ''; return; }
+      if (file.size > MAX_BYTES) { toast('File is larger than 10 MB.'); input.value = ''; return; }
+      const prev = uploads.get(input.name);
+      if (prev && prev.url) URL.revokeObjectURL(prev.url);
+      const isImg = /^image\/(png|jpe?g)$/i.test(file.type);
+      const url = isImg ? URL.createObjectURL(file) : null;
+      uploads.set(input.name, { file, url });
+      dz.classList.add('has-file');
+      dz.querySelector('.dz-name').textContent = file.name;
+      dz.querySelector('.dz-size').textContent = file.size > 1048576 ? `${(file.size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+      thumb.style.backgroundImage = url ? `url("${url}")` : '';
+      thumb.textContent = url ? '' : (file.name.split('.').pop() || 'FILE').toUpperCase();
+      if (slot) slot.classList.remove('invalid');
     };
-    input.addEventListener('change', () => show(input.files));
+    input.addEventListener('change', () => accept(input.files && input.files[0]));
     ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
     ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
-    dz.addEventListener('drop', e => { if (e.dataTransfer.files.length) { try { input.files = e.dataTransfer.files; } catch (_) {} show(e.dataTransfer.files); } });
+    dz.addEventListener('drop', e => {
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length) {
+        if (files.length > 1) toast('One file per slot — we used the first file.');
+        accept(files[0]);
+      }
+    });
   });
+
+  function validateDocuments(panel) {
+    let firstBad = null;
+    $$('.dropzone[data-required]', panel).forEach(dz => {
+      const name = dz.querySelector('input[type=file]').name;
+      const has = uploads.has(name);
+      const slot = dz.closest('.doc-slot');
+      slot.querySelector('.dz-error').textContent = 'This document is required.';
+      slot.classList.toggle('invalid', !has);
+      if (!has && !firstBad) firstBad = dz;
+    });
+    if (firstBad) return firstBad;
+    // The 3 statements must be 3 different files: flag every slot that repeats an earlier one
+    const seen = new Map();
+    $$('.dropzone[data-month-offset]', panel).forEach(dz => {
+      const u = uploads.get(dz.querySelector('input[type=file]').name);
+      const key = `${u.file.name}|${u.file.size}`;
+      if (seen.has(key)) {
+        const slot = dz.closest('.doc-slot');
+        slot.querySelector('.dz-error').textContent = `Same file as the ${seen.get(key)} statement — upload this month's statement.`;
+        slot.classList.add('invalid');
+        if (!firstBad) firstBad = dz;
+      } else {
+        seen.set(key, monthName(dz.dataset.monthOffset).split(' ')[0]);
+      }
+    });
+    return firstBad;
+  }
 
   /* ---------- Draft persistence (non-sensitive only) ---------- */
   function collect(includeSensitive) {
@@ -478,7 +543,9 @@
       sec('Owners', 3, owners.flatMap((o, i) => [[`Owner ${i + 1}`, `${o.oFirst} ${o.oLast} · ${o.oTitle}`], ['Ownership / SSN', `${o.oPct || 0}% · SSN ${mask(o.oSsn4)}${o.oControl ? ' · Control person' : ''}`]])),
       sec('Processing', 4, [['Products', products], ['Monthly volume', fmtMoney(money(f.monthlyVolume.value))], ['Average / largest ticket', `${fmtMoney(money(f.avgTicket.value))} / ${fmtMoney(money(f.maxTicket.value))}`], ['Channel split', `${f.pctOnline.value}% online · ${f.pctInPerson.value}% in person · ${f.pctKeyed.value}% keyed`], ['Fulfillment', val('fulfillment')], ['Refund policy', val('refundPolicy')]]),
       sec('Payouts', 5, [['Account holder', val('accountHolder')], ['Account type', val('accountType')], ['Routing number', val('routing')], ['Account number', mask(f.accountNumber.value)], ['Schedule', f.payoutSchedule.value || 'Daily']]),
-      sec('Plan', 6, [['Selected plan', f.plan.value || '—'], ['Referral', f.referral.value || '—']])
+      sec('Plan', 6, [['Selected plan', f.plan.value || '—'], ['Referral', f.referral.value || '—']]),
+      sec('Documents', 6, $$('.dropzone').filter(dz => uploads.has(dz.querySelector('input').name) || dz.hasAttribute('data-required'))
+        .map(dz => { const u = uploads.get(dz.querySelector('input').name); return [dz.dataset.docLabel, u ? `✓ ${u.file.name}` : 'Missing']; }))
     ].join('');
     $('#review').innerHTML = html;
     $$('#review [data-goto]').forEach(b => b.addEventListener('click', () => go(Number(b.dataset.goto))));
@@ -501,6 +568,10 @@
     backBtn.style.visibility = current === 0 ? 'hidden' : 'visible';
     nextBtn.innerHTML = current === TOTAL - 1 ? 'Submit application <span class="arrow">→</span>' : 'Continue <span class="arrow">→</span>';
     if (current === 3) prefillFirstOwner();
+    if (current === 6) {
+      const n = `${form.elements.firstName.value} ${form.elements.lastName.value}`.trim();
+      $$('[data-applicant-name]').forEach(el => { el.textContent = n || 'you'; });
+    }
     if (current === TOTAL - 1) renderReview();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -531,6 +602,8 @@
     nextBtn.innerHTML = 'Submitting…';
     // NOTE: This build has no backend. Replace this block with a POST to your secure,
     // PCI/KYC-compliant onboarding API. Never send this data to an unsecured endpoint.
+    // Uploaded documents are in `uploads` (Map: input name -> { file }); add e.g.
+    // uploads.get('docStatement1').file, 'docLicenseFront' and 'docLicenseBack' to a FormData.
     setTimeout(() => {
       const ref = 'ZP-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Date.now().toString().slice(-4);
       try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
@@ -540,6 +613,9 @@
       $('#tl-submitted').textContent = new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
       // Clear sensitive values from the DOM after submission
       $$('[data-sensitive]').forEach(i => { i.value = ''; });
+      uploads.forEach(u => { if (u.url) URL.revokeObjectURL(u.url); });
+      uploads.clear();
+      $$('input[type=file]').forEach(i => { i.value = ''; });
       panels.forEach(p => p.classList.remove('active'));
       $('[data-panel="done"]').classList.add('active');
       $('#step-actions').hidden = true;

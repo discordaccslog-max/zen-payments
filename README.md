@@ -16,8 +16,9 @@ A professional marketing site and merchant-onboarding application for **Zen Paym
 - Step-by-step validation: EIN format, ABA routing-number checksum, U.S. phone/ZIP, no P.O. boxes, age 18+ for owners, password strength, matching confirmations
 - Beneficial-owner (KYC) section with up to 4 owners, ownership total check and a control-person requirement
 - Processing profile with a channel split that must total 100%
+- Required documents: 3 monthly bank statements (one file per month, auto-labeled with the last 3 full months, duplicates rejected) and driver's license front and back, with image previews; PDF/PNG/JPG/HEIC up to 10 MB each
 - Review screen with masked tax ID, SSN and account number, typed e-signature
-- Auto-saved drafts in `localStorage`, **excluding all sensitive fields** (password, EIN/SSN, bank numbers, signature)
+- Auto-saved drafts in `localStorage`, **excluding all sensitive fields** (password, EIN/SSN, bank numbers, signature) and all uploaded files
 - `?plan=starter|growth|scale` preselects a plan
 
 ## Important: there is no backend yet
