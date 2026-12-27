@@ -1,6 +1,7 @@
 /* Zen Payments — Merchant application wizard
- * Front-end only: nothing is transmitted to a server in this version.
- * Draft progress is kept in localStorage, excluding every sensitive field.
+ * On submit, the application is sent to the Forminit form backend (forminit.com)
+ * via its SDK, mapped to fi-* field names. The account password is never sent.
+ * Draft progress is kept in localStorage, excluding every sensitive field and all uploads.
  */
 (function () {
   'use strict';
@@ -485,6 +486,7 @@
   }
   let saveTimer;
   function saveDraft() {
+    if (submitted) return; // never re-save a draft once the application is submitted
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try {
@@ -592,40 +594,197 @@
 
   form.addEventListener('submit', e => {
     e.preventDefault();
+    if (sending || submitted) return;
     if (!validateStep(current)) return;
     if (current < TOTAL - 1) { go(current + 1); return; }
     submitApplication();
   });
 
-  function submitApplication() {
+  /* ---------- Forminit submission ---------- */
+  // Forminit form: inputs are mapped to fi-{type}-{name} names here. Rules: https://forminit.com/setup.md
+  const FORMINIT_FORM_ID = 'jp8e5p3qzlx'; // the Form ID from the request
+  let forminit = null; // created on first submit
+  let sending = false;
+  let submitted = false;
+
+  const onlyDigits = v => (v || '').replace(/\D/g, '');
+  // US numbers to E.164 (+1XXXXXXXXXX); Forminit requires a + and country code on phone fields.
+  const toE164 = v => { const d = onlyDigits(v).replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? '+1' + d : (d ? '+' + d : ''); };
+  const deCurly = v => (v || '').replace(/[\u2018\u2019]/g, "'"); // curly apostrophes reject sender names
+
+  // Build the Forminit payload by hand so files (held in `uploads`) and the repeatable owner
+  // cards (which use data-name, not name) are included — and so the account PASSWORD is never
+  // sent (Forminit must not receive passwords; https://forminit.com/setup.md, Ground rules).
+  function buildForminitData() {
+    const f = form.elements;
+    const fd = new FormData();
+    const add = (key, val) => { if (val !== undefined && val !== null && String(val).trim() !== '') fd.append(key, String(val)); };
+
+    // Applicant (the person submitting) — Forminit sender fields
+    add('fi-sender-firstName', deCurly(f.firstName.value));
+    add('fi-sender-lastName', deCurly(f.lastName.value));
+    add('fi-sender-email', f.email.value);
+    add('fi-sender-phone', toE164(f.phone.value));
+    add('fi-sender-country', 'US');
+    add('fi-sender-position', f.jobTitle.value);
+    add('fi-checkbox-marketingOptIn', f.marketingOptIn.checked ? 'yes' : '');
+
+    // Business
+    add('fi-radio-entityType', f.entityType.value);
+    add('fi-text-legalName', f.legalName.value);
+    add('fi-text-dba', f.dba.value);
+    add('fi-text-taxId', f.ein.value);
+    add('fi-date-establishedDate', f.incDate.value);
+    add('fi-text-stateOfFormation', f.incState.value);
+    add('fi-select-employees', f.employees.value);
+    add('fi-select-industry', f.industry.selectedOptions[0] ? f.industry.selectedOptions[0].textContent : f.industry.value);
+    add('fi-text-industryMcc', f.industry.value);
+    add('fi-url-website', f.website.value);
+    add('fi-text-businessDescription', f.description.value);
+
+    // Address & contact
+    add('fi-text-registeredAddress', [f.addr1.value, f.addr2.value].filter(Boolean).join(', '));
+    add('fi-text-city', f.city.value);
+    add('fi-text-state', f.state.value);
+    add('fi-text-zip', f.zip.value);
+    add('fi-checkbox-operatingSameAsRegistered', f.sameOperating.checked ? 'yes' : '');
+    if (!f.sameOperating.checked) {
+      add('fi-text-operatingAddress', [f.opAddr1.value, f.opAddr2.value, f.opCity.value, f.opState.value, f.opZip.value].filter(Boolean).join(', '));
+    }
+    add('fi-email-supportEmail', f.supportEmail.value);
+    add('fi-phone-supportPhone', toE164(f.supportPhone.value));
+    add('fi-text-statementDescriptor', (f.descriptor.value || '').toUpperCase());
+
+    // Beneficial owners (1–4) — numbered so each fi-* name is unique
+    const owners = $$('[data-owner]', ownersEl);
+    add('fi-number-ownerCount', String(owners.length));
+    owners.forEach((card, idx) => {
+      const i = idx + 1;
+      const g = n => { const el = card.querySelector(`[data-name="${n}"]`); return el ? el.value : ''; };
+      const ctrl = card.querySelector('[data-name="oControl"]');
+      add(`fi-text-owner${i}_firstName`, deCurly(g('oFirst')));
+      add(`fi-text-owner${i}_lastName`, deCurly(g('oLast')));
+      add(`fi-text-owner${i}_title`, g('oTitle'));
+      add(`fi-number-owner${i}_ownershipPct`, onlyDigits(g('oPct')));
+      add(`fi-date-owner${i}_dob`, g('oDob'));
+      add(`fi-text-owner${i}_ssnLast4`, g('oSsn4'));
+      add(`fi-email-owner${i}_email`, g('oEmail'));
+      add(`fi-text-owner${i}_homeAddress`, g('oAddr'));
+      add(`fi-checkbox-owner${i}_controlPerson`, ctrl && ctrl.checked ? 'yes' : '');
+    });
+    add('fi-checkbox-ownersCertified', f.ownersCertified.checked ? 'yes' : '');
+
+    // Processing
+    $$('input[name="products"]:checked').forEach(cb => fd.append('fi-checkbox-products[]', cb.value));
+    add('fi-text-monthlyVolume', f.monthlyVolume.value);
+    add('fi-text-avgTicket', f.avgTicket.value);
+    add('fi-text-maxTicket', f.maxTicket.value);
+    add('fi-number-pctOnline', f.pctOnline.value);
+    add('fi-number-pctInPerson', f.pctInPerson.value);
+    add('fi-number-pctKeyed', f.pctKeyed.value);
+    add('fi-select-fulfillment', f.fulfillment.value);
+    add('fi-select-refundPolicy', f.refundPolicy.value);
+    add('fi-select-refundRate', f.refundRate.value);
+    add('fi-text-previousProcessor', f.prevProcessor.value);
+    add('fi-radio-priorTermination', f.terminated.value);
+
+    // Payouts
+    add('fi-text-accountHolder', f.accountHolder.value);
+    add('fi-text-routingNumber', f.routing.value);
+    add('fi-select-accountType', f.accountType.value);
+    add('fi-text-bankAccountNumber', f.accountNumber.value);
+    add('fi-radio-payoutSchedule', f.payoutSchedule.value);
+
+    // Plan & referral
+    add('fi-radio-plan', f.plan.value);
+    add('fi-select-referral', f.referral.value);
+    add('fi-text-promoCode', f.promo.value);
+
+    // Agreements & signature
+    ['agreeTerms', 'agreeVerify', 'agreeAccurate', 'agreeProhibited'].forEach(n => add('fi-checkbox-' + n, f[n].checked ? 'yes' : ''));
+    add('fi-text-signature', deCurly(f.signature.value));
+    add('fi-date-signedDate', new Date().toISOString().slice(0, 10));
+
+    // Documents (held in memory in `uploads`, one file per slot)
+    const fileNames = {
+      docStatement1: 'fi-file-bankStatement1', docStatement2: 'fi-file-bankStatement2', docStatement3: 'fi-file-bankStatement3',
+      docLicenseFront: 'fi-file-licenseFront', docLicenseBack: 'fi-file-licenseBack', docEin: 'fi-file-einLetter'
+    };
+    Object.entries(fileNames).forEach(([k, name]) => { const u = uploads.get(k); if (u && u.file) fd.append(name, u.file); });
+
+    return fd;
+  }
+
+  function forminitError(error) {
+    const FIELD_ERRORS = {
+      'sender.firstName': 'Please check the applicant first name — use only letters, spaces, hyphens, apostrophes and periods.',
+      'sender.lastName': 'Please check the applicant last name — use only letters, spaces, hyphens, apostrophes and periods.',
+      'sender.email': 'Please enter a valid applicant email address.',
+      'sender.phone': 'Please enter a valid applicant phone number with its country code.',
+      'supportEmail': 'Please enter a valid support email address.',
+      'supportPhone': 'Please enter a valid support phone number with its country code.',
+      'website': 'Please enter a full website address, like https://example.com.'
+    };
+    const field = (error && error.fieldName) || (/['"]([^'"]+)['"]/.exec((error && error.message) || '') || [])[1];
+    if (field && FIELD_ERRORS[field]) return FIELD_ERRORS[field];
+    if (error && error.error === 'TOO_MANY_REQUESTS') return 'Please wait a few seconds and submit again.';
+    return 'Something went wrong submitting your application. Please try again.';
+  }
+
+  function showSuccess() {
+    const f = form.elements;
+    const ref = 'ZP-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Date.now().toString().slice(-4);
+    clearTimeout(saveTimer);
+    try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+    $('#ref-id').textContent = ref;
+    $('#success-msg').textContent = `Thanks, ${f.firstName.value}. We've received the application for ${f.dba.value || f.legalName.value}. A confirmation will be sent to ${f.email.value}.`;
+    $('#tl-submitted').textContent = new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+    // Clear sensitive values and uploaded files from memory after submission
+    $$('[data-sensitive]').forEach(i => { i.value = ''; });
+    uploads.forEach(u => { if (u.url) URL.revokeObjectURL(u.url); });
+    uploads.clear();
+    $$('input[type=file]').forEach(i => { i.value = ''; });
+    panels.forEach(p => p.classList.remove('active'));
+    $('[data-panel="done"]').classList.add('active');
+    $('#step-actions').hidden = true;
+    stepperItems.forEach(li => { li.classList.remove('active'); li.classList.add('done'); li.querySelector('.num').textContent = '✓'; });
+    $('#progress-bar').style.width = '100%';
+    $('#progress-step').textContent = 'Submitted';
+    $('#progress-pct').textContent = '100% complete';
+    $('#save-state').hidden = true;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function submitApplication() {
+    const fd = buildForminitData();
+    // Forminit caps a request at 25 MB including fields; stop above 24 MB of files.
+    let bytes = 0;
+    fd.forEach(v => { if (v instanceof File) bytes += v.size; });
+    if (bytes > 24 * 1024 * 1024) { toast('Uploaded documents must total 24 MB or less — please remove or compress a file.'); go(6); return; }
+
+    sending = true;
+    const label = nextBtn.innerHTML;
     nextBtn.disabled = true;
     nextBtn.innerHTML = 'Submitting…';
-    // NOTE: This build has no backend. Replace this block with a POST to your secure,
-    // PCI/KYC-compliant onboarding API. Never send this data to an unsecured endpoint.
-    // Uploaded documents are in `uploads` (Map: input name -> { file }); add e.g.
-    // uploads.get('docStatement1').file, 'docLicenseFront' and 'docLicenseBack' to a FormData.
-    setTimeout(() => {
-      const ref = 'ZP-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Date.now().toString().slice(-4);
-      try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
-      const f = form.elements;
-      $('#ref-id').textContent = ref;
-      $('#success-msg').textContent = `Thanks, ${f.firstName.value}. We've received the application for ${f.dba.value || f.legalName.value}. A confirmation will be sent to ${f.email.value}.`;
-      $('#tl-submitted').textContent = new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
-      // Clear sensitive values from the DOM after submission
-      $$('[data-sensitive]').forEach(i => { i.value = ''; });
-      uploads.forEach(u => { if (u.url) URL.revokeObjectURL(u.url); });
-      uploads.clear();
-      $$('input[type=file]').forEach(i => { i.value = ''; });
-      panels.forEach(p => p.classList.remove('active'));
-      $('[data-panel="done"]').classList.add('active');
-      $('#step-actions').hidden = true;
-      stepperItems.forEach(li => { li.classList.remove('active'); li.classList.add('done'); li.querySelector('.num').textContent = '✓'; });
-      $('#progress-bar').style.width = '100%';
-      $('#progress-step').textContent = 'Submitted';
-      $('#progress-pct').textContent = '100% complete';
-      $('#save-state').hidden = true;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 1100);
+    try {
+      if (!forminit) forminit = new Forminit();
+      const { data, error } = await forminit.submit(FORMINIT_FORM_ID, fd);
+      if (error || typeof (data && data.hashId) !== 'string') {
+        console.error('Forminit:', error || data);
+        toast(forminitError(error));
+        nextBtn.innerHTML = label;
+        return;
+      }
+      submitted = true;
+      showSuccess();
+    } catch (err) {
+      console.error('Forminit:', err);
+      toast('We couldn\u2019t reach the submission service. Please check your connection and try again.');
+      nextBtn.innerHTML = label;
+    } finally {
+      sending = false;
+      nextBtn.disabled = false;
+    }
   }
   $('#print-btn').addEventListener('click', () => window.print());
 
