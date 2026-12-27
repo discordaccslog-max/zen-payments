@@ -29,7 +29,7 @@
       <li data-step="1"><span class="num">2</span><span>Identity<span class="sublabel">Verify who you are</span></span></li>
       <li data-step="2"><span class="num">3</span><span>Payout account<span class="sublabel">Where you get paid</span></span></li>
       <li data-step="3"><span class="num">4</span><span>Documents<span class="sublabel">ID & bank statements</span></span></li>
-      <li data-step="4"><span class="num">5</span><span>Review & sign<span class="sublabel">Confirm & authorize</span></span></li>
+      <li data-step="4"><span class="num">5</span><span>Review & submit<span class="sublabel">Confirm & send</span></span></li>
     </ol>
     <div class="app-side-foot">
       <div class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Sensitive fields (SSN, bank numbers) and uploaded documents are never saved to your device's draft storage.</span></div>
@@ -91,6 +91,9 @@
             <div class="field"><label for="ssn">Social Security number</label>
               <div class="input-group"><input class="input" id="ssn" name="ssn" inputmode="numeric" maxlength="11" placeholder="000-00-0000" required data-validate="ssn" data-sensitive style="font-family:var(--mono)"><button type="button" class="toggle-vis" data-toggle="ssn">Show</button></div>
               <span class="hint">Required to verify your identity.</span><span class="error-msg">Enter a valid 9-digit Social Security number.</span></div>
+            <div class="field"><label for="ssn2">Confirm Social Security number</label>
+              <div class="input-group"><input class="input" id="ssn2" name="ssn2" inputmode="numeric" maxlength="11" placeholder="000-00-0000" required data-validate="match:ssn" data-sensitive style="font-family:var(--mono)"><button type="button" class="toggle-vis" data-toggle="ssn2">Show</button></div>
+              <span class="error-msg">Social Security numbers don't match.</span></div>
           </div>
           <div class="notice" style="margin-top:4px">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
@@ -210,20 +213,16 @@
       <!-- STEP 5: REVIEW -->
       <section class="step-panel" data-panel="4" aria-labelledby="h-s4">
         <div class="step-head">
-          <span class="kicker">Step 5 · Review & sign</span>
+          <span class="kicker">Step 5 · Review & submit</span>
           <h1 id="h-s4">Review your application</h1>
           <p>Check everything carefully. You can jump back to any section to make changes.</p>
         </div>
         <div class="card" id="review"></div>
         <div class="card">
-          <div class="card-head"><div><h3>Agreements & authorizations</h3></div></div>
+          <div class="card-head"><div><h3>Agreements</h3></div></div>
           <label class="checkline"><input type="checkbox" name="agreeTerms" required><span>I have read and agree to the <a href="legal/terms.html" target="_blank" rel="noopener">Terms of Service</a> and the <a href="legal/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
           <label class="checkline"><input type="checkbox" name="agreeAccurate" required><span>I certify that the information in this application is true, accurate and complete, and that it relates to me.</span></label>
           <p class="error-msg" data-error-for="agreements" style="margin-top:6px">Please accept all agreements to continue.</p>
-          <div class="grid g-2" style="margin-top:18px">
-            <div class="field"><label for="signature">Type your full legal name to sign</label><input class="input signature" id="signature" name="signature" required data-validate="signature" autocomplete="off"><span class="hint">Must match your name from step 1.</span><span class="error-msg">Signature must match your first and last name.</span></div>
-            <div class="field"><label>Date</label><input class="input" id="signDate" readonly tabindex="-1" style="background:var(--sand)"></div>
-          </div>
         </div>
       </section>
 

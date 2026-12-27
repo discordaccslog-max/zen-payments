@@ -8,7 +8,7 @@ A professional marketing site and merchant-onboarding application for **Zen Paym
 | --- | --- |
 | `index.html` | Landing page: products, onboarding steps, developer API, security, pricing preview, FAQ |
 | `pricing.html` | Plans, interactive fee calculator, full fee schedule |
-| `apply.html` | 5-step identity-verification application (account → identity → payout account → documents → review & e-sign) |
+| `apply.html` | 5-step identity-verification application (account → identity → payout account → documents → review & submit) |
 | `legal/terms.html`, `legal/privacy.html` | Template legal pages (have counsel review before launch) |
 
 ## Application features
@@ -16,15 +16,15 @@ A professional marketing site and merchant-onboarding application for **Zen Paym
 The application is an **identity-verification + payout** flow (no business or processing details):
 
 1. **Account** — legal name, email, phone, password
-2. **Identity** — legal name, date of birth, full SSN, residential address (KYC)
+2. **Identity** — legal name, date of birth, full SSN (entered twice to confirm), residential address (KYC)
 3. **Payout account** — account holder, routing number, account type, account number, payout schedule
 4. **Documents** — driver's licence front & back + 3 monthly bank statements (one file per month)
-5. **Review & sign** — masked summary, agreements, typed e-signature
+5. **Review & submit** — masked summary and agreements
 
 - Step-by-step validation: ABA routing-number checksum, U.S. phone/ZIP, no P.O. boxes, age 18+, 9-digit SSN, password strength, matching confirmations; every field is required
 - Required documents: driver's licence front/back and 3 monthly bank statements (auto-labelled with the last 3 full months, duplicates rejected), with image previews; PDF/PNG/JPG/HEIC up to 10 MB each
-- Review screen with masked SSN and account number, typed e-signature
-- Auto-saved drafts in `localStorage`, **excluding all sensitive fields** (password, SSN, bank numbers, signature) and all uploaded files
+- Review screen with masked SSN and account number
+- Auto-saved drafts in `localStorage`, **excluding all sensitive fields** (password, SSN, bank numbers) and all uploaded files
 
 ## Form backend: Forminit
 

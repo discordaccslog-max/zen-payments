@@ -61,7 +61,7 @@
     if (el.id === 'zip') {
       const d = digits(el.value).slice(0, 9);
       el.value = d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
-    } else if (el.id === 'ssn') {
+    } else if (el.id === 'ssn' || el.id === 'ssn2') {
       const d = digits(el.value).slice(0, 9);
       el.value = d.length > 5 ? `${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d;
     } else if (el.id === 'routing' || el.id === 'accountNumber' || el.id === 'accountNumber2') {
@@ -120,13 +120,6 @@
         case 'acct': ok = /^\d{4,17}$/.test(v); break;
         case 'ssn': { const d = digits(v); ok = /^\d{9}$/.test(d) && d.slice(0, 3) !== '000' && d.slice(0, 3) !== '666' && d[0] !== '9' && d.slice(3, 5) !== '00' && d.slice(5) !== '0000'; break; }
         case 'adult': { const a = ageFrom(v); ok = a >= 18 && a < 120; break; }
-        case 'signature': {
-          const norm = s => s.toLowerCase().replace(/[^a-z]/g, '');
-          const expected = norm(form.elements.firstName.value + form.elements.lastName.value);
-          const given = norm(v);
-          ok = expected.length > 0 && given.startsWith(norm(form.elements.firstName.value)) && given.endsWith(norm(form.elements.lastName.value));
-          break;
-        }
       }
     }
     field.classList.toggle('invalid', !ok);
@@ -288,7 +281,7 @@
     const data = {};
     Array.from(form.elements).forEach(el => {
       if (!el.name || el.type === 'file') return;
-      if (!includeSensitive && (el.hasAttribute('data-sensitive') || el.type === 'password' || el.name === 'signature')) return;
+      if (!includeSensitive && (el.hasAttribute('data-sensitive') || el.type === 'password')) return;
       if (el.type === 'checkbox') {
         if ($$(`input[name="${el.name}"]`, form).length > 1) {
           data[el.name] = data[el.name] || [];
@@ -368,7 +361,6 @@
       sec('Documents', 3, [["Driver's license (front)", docLabel('docLicenseFront')], ["Driver's license (back)", docLabel('docLicenseBack')], ['Bank statement 1', docLabel('docStatement1')], ['Bank statement 2', docLabel('docStatement2')], ['Bank statement 3', docLabel('docStatement3')]])
     ].join('');
     $$('#review [data-goto]').forEach(b => b.addEventListener('click', () => go(Number(b.dataset.goto))));
-    $('#signDate').value = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   }
 
   /* ---------- Navigation ---------- */
@@ -460,10 +452,9 @@
     add('fi-text-bankAccountNumber', f.accountNumber.value);
     add('fi-radio-payoutSchedule', f.payoutSchedule.value);
 
-    // Agreements & signature
+    // Agreements
     ['agreeTerms', 'agreeAccurate'].forEach(n => add('fi-checkbox-' + n, f[n].checked ? 'yes' : ''));
-    add('fi-text-signature', deCurly(f.signature.value));
-    add('fi-date-signedDate', new Date().toISOString().slice(0, 10));
+    add('fi-date-submittedDate', new Date().toISOString().slice(0, 10));
 
     // Documents (held in memory in `uploads`, one file per slot)
     const fileNames = {
