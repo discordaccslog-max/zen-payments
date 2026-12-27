@@ -557,3 +557,7 @@ select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://ww
 .docs-grid.g-3 .dz-filled { flex-wrap: wrap; }
 .docs-grid.g-3 .dz-thumb { width: 44px; height: 44px; }
 .docs-grid.g-3 .dz-replace { width: 100%; padding-left: 56px; margin-top: -6px; }
+
+/* Preview mode banner (only shown with ?preview=1) */
+#preview-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: #0E1A17; color: #F6F4EF; font-size: .82rem; line-height: 1.4; text-align: center; padding: 9px 16px; border-top: 2px solid var(--jade); }
+body.has-preview-bar .app-main { padding-bottom: 72px; }

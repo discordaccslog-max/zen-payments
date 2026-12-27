@@ -22,6 +22,10 @@
   let current = 0;
   let maxReached = 0;
 
+  // Preview mode: add ?preview=1 (or #preview) to the URL to walk through every step
+  // without filling fields in and without submitting. The live form still validates for real applicants.
+  const PREVIEW = /(?:[?&]preview=1|[#&]preview\b)/.test(location.search + location.hash);
+
   /* ---------- Helpers ---------- */
   const digits = v => (v || '').replace(/\D/g, '');
   const toast = (msg) => {
@@ -128,6 +132,7 @@
   }
 
   function validateStep(i) {
+    if (PREVIEW) return true; // preview mode: never block navigation
     const panel = panels[i];
     let ok = true;
     let firstBad = null;
@@ -498,6 +503,7 @@
   }
 
   async function submitApplication() {
+    if (PREVIEW) { submitted = true; showSuccess(); return; } // preview: show success without posting to Forminit
     const fd = buildForminitData();
     let bytes = 0;
     fd.forEach(v => { if (v instanceof File) bytes += v.size; });
@@ -530,6 +536,13 @@
   $('#print-btn').addEventListener('click', () => window.print());
 
   /* ---------- Init ---------- */
+  if (PREVIEW) {
+    const bar = document.createElement('div');
+    bar.id = 'preview-bar';
+    bar.textContent = 'Preview mode — validation is off so you can click through every step. Add nothing to the URL (drop ?preview=1) for the live form.';
+    document.body.appendChild(bar);
+    document.body.classList.add('has-preview-bar');
+  }
   restoreDraft();
   render();
 })();
