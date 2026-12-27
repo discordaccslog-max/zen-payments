@@ -540,7 +540,17 @@
   if (PREVIEW) {
     const bar = document.createElement('div');
     bar.id = 'preview-bar';
-    bar.textContent = 'Preview mode — validation is off so you can click through every step. Add nothing to the URL (drop ?preview=1) for the live form.';
+    const samples = [
+      ['Licence front', 'sample-license-front.png'],
+      ['Licence back', 'sample-license-back.png'],
+      ['Statement 1', 'sample-bank-statement-1.png'],
+      ['Statement 2', 'sample-bank-statement-2.png'],
+      ['Statement 3', 'sample-bank-statement-3.png']
+    ];
+    bar.innerHTML = '<span class="pv-note">Preview mode — validation is off so you can click through every step. Drop <code>?preview=1</code> from the URL for the live form.</span>'
+      + '<span class="pv-files"><b>Sample upload files:</b> '
+      + samples.map(([label, file]) => `<a href="assets/sample-docs/${file}" download>${label}</a>`).join('')
+      + '</span>';
     document.body.appendChild(bar);
     document.body.classList.add('has-preview-bar');
   }

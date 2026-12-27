@@ -561,5 +561,8 @@ select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://ww
 .docs-grid.g-3 .dz-replace { width: 100%; padding-left: 56px; margin-top: -6px; }
 
 /* Preview mode banner (only shown with ?preview=1) */
-#preview-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: #0E1A17; color: #F6F4EF; font-size: .82rem; line-height: 1.4; text-align: center; padding: 9px 16px; border-top: 2px solid var(--jade); }
-body.has-preview-bar .app-main { padding-bottom: 72px; }
+#preview-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: #0E1A17; color: #F6F4EF; font-size: .82rem; line-height: 1.4; padding: 9px 16px; border-top: 2px solid var(--jade); display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: center; }
+#preview-bar code { background: rgba(255,255,255,.12); padding: 1px 5px; border-radius: 4px; }
+#preview-bar .pv-files b { color: #fff; margin-right: 6px; }
+#preview-bar .pv-files a { color: var(--mint, #8ff0c4); text-decoration: underline; text-underline-offset: 2px; margin: 0 7px; white-space: nowrap; }
+body.has-preview-bar .app-main { padding-bottom: 92px; }
