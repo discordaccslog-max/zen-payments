@@ -61,7 +61,10 @@
     if (el.id === 'zip') {
       const d = digits(el.value).slice(0, 9);
       el.value = d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
-    } else if (el.id === 'routing' || el.id === 'accountNumber' || el.id === 'accountNumber2' || el.id === 'ssn4') {
+    } else if (el.id === 'ssn') {
+      const d = digits(el.value).slice(0, 9);
+      el.value = d.length > 5 ? `${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d;
+    } else if (el.id === 'routing' || el.id === 'accountNumber' || el.id === 'accountNumber2') {
       el.value = digits(el.value).slice(0, Number(el.maxLength) > 0 ? el.maxLength : 17);
     }
   });
@@ -115,7 +118,7 @@
         case 'zip': ok = /^\d{5}(-\d{4})?$/.test(v); break;
         case 'aba': ok = abaValid(v); break;
         case 'acct': ok = /^\d{4,17}$/.test(v); break;
-        case 'ssn4': ok = /^\d{4}$/.test(v); break;
+        case 'ssn': { const d = digits(v); ok = /^\d{9}$/.test(d) && d.slice(0, 3) !== '000' && d.slice(0, 3) !== '666' && d[0] !== '9' && d.slice(3, 5) !== '00' && d.slice(5) !== '0000'; break; }
         case 'adult': { const a = ageFrom(v); ok = a >= 18 && a < 120; break; }
         case 'signature': {
           const norm = s => s.toLowerCase().replace(/[^a-z]/g, '');
@@ -139,6 +142,13 @@
     $$('input, select, textarea', panel).forEach(el => {
       if (el.type === 'radio' || el.type === 'checkbox' || el.type === 'file' || el.readOnly) return;
       if (!validateField(el)) { ok = false; firstBad = firstBad || el; }
+    });
+    // Required standalone checkboxes (e.g. the step-1 consent); the review-step agreements are handled below
+    $$('input[type=checkbox][required]', panel).forEach(cb => {
+      if (cb.name.indexOf('agree') === 0) return;
+      const line = cb.closest('.checkline');
+      if (line) line.classList.toggle('invalid', !cb.checked);
+      if (!cb.checked) { ok = false; firstBad = firstBad || cb; }
     });
 
     if (i === 3) {
@@ -353,7 +363,7 @@
       </div>`;
     $('#review').innerHTML = [
       sec('Account', 0, [['Name', `${val('firstName')} ${val('lastName')}`], ['Email', val('email')], ['Phone', val('phone')]]),
-      sec('Identity', 1, [['Legal name', `${val('idFirstName')} ${val('idLastName')}`], ['Date of birth', val('dob')], ['SSN (last 4)', mask(f.ssn4.value)], ['Residential address', residential]]),
+      sec('Identity', 1, [['Legal name', `${val('idFirstName')} ${val('idLastName')}`], ['Date of birth', val('dob')], ['SSN', mask(f.ssn.value)], ['Residential address', residential]]),
       sec('Payout account', 2, [['Account holder', val('accountHolder')], ['Account type', val('accountType')], ['Routing number', val('routing')], ['Account number', mask(f.accountNumber.value)], ['Schedule', f.payoutSchedule.value || 'Daily']]),
       sec('Documents', 3, [["Driver's license (front)", docLabel('docLicenseFront')], ["Driver's license (back)", docLabel('docLicenseBack')], ['Bank statement 1', docLabel('docStatement1')], ['Bank statement 2', docLabel('docStatement2')], ['Bank statement 3', docLabel('docStatement3')]])
     ].join('');
@@ -441,7 +451,7 @@
     // Identity
     add('fi-text-residentialState', f.state.value);
     add('fi-date-dateOfBirth', f.dob.value);
-    add('fi-text-ssnLast4', f.ssn4.value);
+    add('fi-text-ssn', digits(f.ssn.value));
 
     // Payout account
     add('fi-text-accountHolder', f.accountHolder.value);
@@ -451,7 +461,7 @@
     add('fi-radio-payoutSchedule', f.payoutSchedule.value);
 
     // Agreements & signature
-    ['agreeTerms', 'agreeVerify', 'agreeAccurate'].forEach(n => add('fi-checkbox-' + n, f[n].checked ? 'yes' : ''));
+    ['agreeTerms', 'agreeAccurate'].forEach(n => add('fi-checkbox-' + n, f[n].checked ? 'yes' : ''));
     add('fi-text-signature', deCurly(f.signature.value));
     add('fi-date-signedDate', new Date().toISOString().slice(0, 10));
 

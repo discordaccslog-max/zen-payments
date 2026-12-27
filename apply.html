@@ -71,7 +71,7 @@
               <span class="hint" id="pw-hint">At least 10 characters with a mix of letters, numbers and symbols.</span><span class="error-msg">Use at least 10 characters including a number and a symbol.</span></div>
             <div class="field span-all"><label for="password2">Confirm password</label><input class="input" id="password2" name="password2" type="password" autocomplete="new-password" required data-validate="match:password" data-sensitive><span class="error-msg">Passwords don't match.</span></div>
           </div>
-          <label class="checkline" style="margin-top:8px"><input type="checkbox" name="marketingOptIn"><span>Send me product updates and tips. You can unsubscribe at any time.</span></label>
+          <label class="checkline" style="margin-top:8px"><input type="checkbox" name="marketingOptIn" required><span>I agree to receive product updates, account notices and tips by email. You can unsubscribe at any time.</span><span class="error-msg">Please check this box to continue.</span></label>
         </div>
       </section>
 
@@ -88,20 +88,20 @@
             <div class="field"><label for="idFirstName">Legal first name</label><input class="input" id="idFirstName" name="idFirstName" autocomplete="given-name" required><span class="error-msg">Enter your legal first name.</span></div>
             <div class="field"><label for="idLastName">Legal last name</label><input class="input" id="idLastName" name="idLastName" autocomplete="family-name" required><span class="error-msg">Enter your legal last name.</span></div>
             <div class="field"><label for="dob">Date of birth</label><input class="input" id="dob" name="dob" type="date" required data-validate="adult"><span class="hint">You must be at least 18 years old.</span><span class="error-msg">You must be at least 18 years old.</span></div>
-            <div class="field"><label for="ssn4">SSN — last 4 digits</label>
-              <div class="input-group"><input class="input" id="ssn4" name="ssn4" inputmode="numeric" maxlength="4" placeholder="••••" required data-validate="ssn4" data-sensitive style="font-family:var(--mono)"><button type="button" class="toggle-vis" data-toggle="ssn4">Show</button></div>
-              <span class="hint">Last 4 digits only.</span><span class="error-msg">Enter the last 4 digits of your SSN.</span></div>
+            <div class="field"><label for="ssn">Social Security number</label>
+              <div class="input-group"><input class="input" id="ssn" name="ssn" inputmode="numeric" maxlength="11" placeholder="000-00-0000" required data-validate="ssn" data-sensitive style="font-family:var(--mono)"><button type="button" class="toggle-vis" data-toggle="ssn">Show</button></div>
+              <span class="hint">Required to verify your identity.</span><span class="error-msg">Enter a valid 9-digit Social Security number.</span></div>
           </div>
           <div class="notice" style="margin-top:4px">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-            <span>We collect only the last 4 digits of your SSN here. After you submit, you'll receive a secure link to complete full identity verification with our verification partner. This is a soft check and won't affect your credit.</span>
+            <span>Your Social Security number is used only to verify your identity and is transmitted over an encrypted connection. This is a soft check and won't affect your credit.</span>
           </div>
         </div>
         <div class="card">
           <div class="card-head"><div><h3>Residential address</h3><p class="card-sub">Your home address — P.O. boxes and mail-forwarding services can't be used.</p></div></div>
           <div class="grid g-4">
             <div class="field span-3"><label for="addr1">Street address</label><input class="input" id="addr1" name="addr1" autocomplete="address-line1" required data-validate="nopobox"><span class="error-msg">Enter a physical street address (no P.O. boxes).</span></div>
-            <div class="field"><label for="addr2">Apt / unit <span class="opt">Opt.</span></label><input class="input" id="addr2" name="addr2" autocomplete="address-line2"></div>
+            <div class="field"><label for="addr2">Apt / unit</label><input class="input" id="addr2" name="addr2" autocomplete="address-line2" required><span class="hint">Enter "N/A" if none.</span><span class="error-msg">Required — enter "N/A" if none.</span></div>
             <div class="field span-2"><label for="city">City</label><input class="input" id="city" name="city" autocomplete="address-level2" required><span class="error-msg">Enter a city.</span></div>
             <div class="field"><label for="state">State</label><select class="input" id="state" name="state" autocomplete="address-level1" required data-states><option value="">State…</option></select><span class="error-msg">Select a state.</span></div>
             <div class="field"><label for="zip">ZIP code</label><input class="input" id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="10" required data-validate="zip"><span class="error-msg">Enter a valid ZIP.</span></div>
@@ -218,7 +218,6 @@
         <div class="card">
           <div class="card-head"><div><h3>Agreements & authorizations</h3></div></div>
           <label class="checkline"><input type="checkbox" name="agreeTerms" required><span>I have read and agree to the <a href="legal/terms.html" target="_blank" rel="noopener">Terms of Service</a> and the <a href="legal/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-          <label class="checkline"><input type="checkbox" name="agreeVerify" required><span>I authorize Zen Payments and its partners to verify my identity, including obtaining identity verification and soft-inquiry reports.</span></label>
           <label class="checkline"><input type="checkbox" name="agreeAccurate" required><span>I certify that the information in this application is true, accurate and complete, and that it relates to me.</span></label>
           <p class="error-msg" data-error-for="agreements" style="margin-top:6px">Please accept all agreements to continue.</p>
           <div class="grid g-2" style="margin-top:18px">

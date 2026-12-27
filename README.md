@@ -16,12 +16,12 @@ A professional marketing site and merchant-onboarding application for **Zen Paym
 The application is an **identity-verification + payout** flow (no business or processing details):
 
 1. **Account** — legal name, email, phone, password
-2. **Identity** — legal name, date of birth, SSN last 4, residential address (KYC)
+2. **Identity** — legal name, date of birth, full SSN, residential address (KYC)
 3. **Payout account** — account holder, routing number, account type, account number, payout schedule
 4. **Documents** — driver's licence front & back + 3 monthly bank statements (one file per month)
 5. **Review & sign** — masked summary, agreements, typed e-signature
 
-- Step-by-step validation: ABA routing-number checksum, U.S. phone/ZIP, no P.O. boxes, age 18+, SSN last-4, password strength, matching confirmations
+- Step-by-step validation: ABA routing-number checksum, U.S. phone/ZIP, no P.O. boxes, age 18+, 9-digit SSN, password strength, matching confirmations; every field is required
 - Required documents: driver's licence front/back and 3 monthly bank statements (auto-labelled with the last 3 full months, duplicates rejected), with image previews; PDF/PNG/JPG/HEIC up to 10 MB each
 - Review screen with masked SSN and account number, typed e-signature
 - Auto-saved drafts in `localStorage`, **excluding all sensitive fields** (password, SSN, bank numbers, signature) and all uploaded files
@@ -44,10 +44,11 @@ If it lands in Spam, set the site's domain under **Authorized domains** in the F
 ## Still required before real applicants
 
 Forminit is a general-purpose form/notification backend — **not** a KYC/KYB or PCI-scoped
-system. This form collects SSNs, full bank-account numbers and ID/bank-statement images, so
-before onboarding real merchants you still need:
+system. This form collects **full SSNs**, full bank-account numbers and ID/bank-statement
+images and sends them to Forminit, so before onboarding real merchants you still need:
 
-1. A KYC/KYB identity-verification provider. Full SSNs should be collected by that provider, not this form.
+1. A KYC/KYB identity-verification provider. Ideally the full SSN is collected directly by that
+   provider over a vaulted/tokenized channel rather than passing through a general form backend.
 2. A sponsor bank / processing partner and a real Merchant Agreement.
 3. A review of where sensitive documents are stored and who can access them.
 4. Legal review of the Terms, Privacy Policy and the disclosures in the footer.
