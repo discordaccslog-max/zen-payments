@@ -476,7 +476,10 @@
     };
     const field = (error && error.fieldName) || (/['"]([^'"]+)['"]/.exec((error && error.message) || '') || [])[1];
     if (field && FIELD_ERRORS[field]) return FIELD_ERRORS[field];
-    if (error && error.error === 'TOO_MANY_REQUESTS') return 'Please wait a few seconds and submit again.';
+    const code = error && error.error;
+    if (code === 'TOO_MANY_REQUESTS') return 'Please wait a few seconds and submit again.';
+    if (code === 'FORM_NOT_FOUND' || code === 'FORM_DISABLED') return 'Applications are temporarily unavailable. Please try again later or email support.';
+    if (code === 'PAYLOAD_TOO_LARGE') return 'Your uploaded documents are too large. Please compress them and try again.';
     return 'Something went wrong submitting your application. Please try again.';
   }
 
