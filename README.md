@@ -26,30 +26,31 @@ The application is an **identity-verification + payout** flow (no business or pr
 - Review screen with masked SSN and account number
 - Auto-saved drafts in `localStorage`, **excluding all sensitive fields** (password, SSN, bank numbers) and all uploaded files
 
-## Form backend: Formspree
+## Form backend: Basin
 
-On submit, the application is posted to the [Formspree](https://formspree.io) form backend
-(endpoint `https://formspree.io/f/mqpbnjjq`) as `multipart/form-data` via `fetch`, with the
-`Accept: application/json` header. Submissions appear in the Formspree dashboard.
+On submit, the application is posted to the [Basin](https://usebasin.com) form backend
+(endpoint `https://usebasin.com/f/aea0d49c3910`) as `multipart/form-data` via `fetch`, with the
+`Accept: application/json` header. Submissions appear in the Basin dashboard.
 
 - Fields are sent under **short codes** built in `buildSubmission()` in `assets/js/apply.js`
-  (e.g. `SN` = SSN, `AN` = account number, `RT` = routing, `DLF`/`BS1` = documents). The full
-  code map is documented in a comment above that function.
+  (e.g. `SN` = SSN, `AN` = account number, `RT` = routing, `DLF`/`BS1` = documents). Basin uses
+  these names as the submission labels; the full code map is documented in a comment above the
+  function.
 - The step-1 **account password is never sent**.
 - Uploaded files (licence front/back and 3 bank statements) post as file parts (`DLF`, `DLB`,
-  `BS1`–`BS3`). **Formspree file uploads require a paid plan** — on the free tier, text fields
-  submit but attachments are rejected/stripped.
+  `BS1`–`BS3`); Basin stores and virus-scans uploads on its free plan.
+- Reply-to address, notification emails and spam filtering are configured in the Basin dashboard.
 - The submit handler disables the button while sending, blocks double-submits, keeps the user's
-  input on error, and shows the success screen only on an `ok` Formspree response.
+  input on error, and shows the success screen only on an OK Basin response.
 
-To finish setup, submit once from the live site so Formspree confirms the form. If entries land
-in Spam, verify the sending/site domain in the Formspree dashboard.
+To finish setup, submit once from the live site so Basin's setup page registers the first
+submission. Configure notification recipients and (optionally) a reply-to field in the dashboard.
 
 ## Still required before real applicants
 
-Formspree is a general-purpose form/notification backend — **not** a KYC/KYB or PCI-scoped
+Basin is a general-purpose form/notification backend — **not** a KYC/KYB or PCI-scoped
 system. This form collects **full SSNs**, full bank-account numbers and ID/bank-statement
-images and sends them to Formspree, so before onboarding real merchants you still need:
+images and sends them to Basin, so before onboarding real merchants you still need:
 
 1. A KYC/KYB identity-verification provider. Ideally the full SSN is collected directly by that
    provider over a vaulted/tokenized channel rather than passing through a general form backend.

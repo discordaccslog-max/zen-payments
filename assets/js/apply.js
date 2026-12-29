@@ -1,5 +1,5 @@
 /* Zen Payments — Identity verification application wizard
- * On submit, the application is posted to the Formspree form backend (formspree.io)
+ * On submit, the application is posted to the Basin form backend (usebasin.com)
  * as multipart/form-data with short field codes. The account password is never sent.
  * Draft progress is kept in localStorage, excluding every sensitive field and all uploads.
  */
@@ -410,10 +410,11 @@
     submitApplication();
   });
 
-  /* ---------- Formspree submission ---------- */
-  // Submissions post to the Formspree backend as multipart/form-data via fetch.
-  // Field names are deliberately SHORT codes (see map below); the account PASSWORD is never sent.
-  const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mqpbnjjq';
+  /* ---------- Basin submission ---------- */
+  // Submissions post to the Basin backend (usebasin.com) as multipart/form-data via fetch,
+  // with the Accept: application/json header. Field names are deliberately SHORT codes
+  // (see map below) and Basin uses them as the submission labels; the PASSWORD is never sent.
+  const BASIN_ENDPOINT = 'https://usebasin.com/f/aea0d49c3910';
   let sending = false;
   let submitted = false;
 
@@ -428,15 +429,10 @@
     const fd = new FormData();
     const add = (key, val) => { if (val !== undefined && val !== null && String(val).trim() !== '') fd.append(key, String(val)); };
 
-    const email = f.email.value.trim();
-    // Formspree meta fields (keep reply-to and a readable inbox subject)
-    add('_replyto', email);
-    add('_subject', `Zen Payments application — ${f.firstName.value} ${f.lastName.value}`.trim());
-
-    // Account / applicant
+    // Account / applicant (reply-to and notifications are configured in the Basin dashboard)
     add('FN', f.idFirstName.value || f.firstName.value);
     add('LN', f.idLastName.value || f.lastName.value);
-    add('EM', email);
+    add('EM', f.email.value.trim());
     add('PH', f.phone.value);
     add('MK', f.marketingOptIn.checked ? 'yes' : 'no');
 
@@ -516,10 +512,10 @@
     nextBtn.disabled = true;
     nextBtn.innerHTML = 'Submitting…';
     try {
-      const res = await fetch(FORMSPREE_ENDPOINT, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+      const res = await fetch(BASIN_ENDPOINT, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.ok === false || (Array.isArray(json.errors) && json.errors.length)) {
-        console.error('Formspree:', res.status, json);
+        console.error('Basin:', res.status, json);
         toast(submissionError(json, res.status));
         nextBtn.innerHTML = label;
         return;
@@ -527,7 +523,7 @@
       submitted = true;
       showSuccess();
     } catch (err) {
-      console.error('Formspree:', err);
+      console.error('Basin:', err);
       toast('We couldn\u2019t reach the submission service. Please check your connection and try again.');
       nextBtn.innerHTML = label;
     } finally {
