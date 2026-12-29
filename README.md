@@ -29,7 +29,7 @@ The application is an **identity-verification + payout** flow (no business or pr
 ## Form backend: Forminit
 
 On submit, the application is sent to the [Forminit](https://forminit.com) form backend
-(Form ID `jp8e5p3qzlx`) via its SDK (`<script src="https://forminit.com/sdk/v1/forminit.js">`
+(Form ID `futrz61c4rq`) via its SDK (`<script src="https://forminit.com/sdk/v1/forminit.js">`
 in `apply.html`). Submissions appear in the Forminit dashboard at <https://app.forminit.com>.
 
 - Every field is mapped to a Forminit `fi-*` name in `buildForminitData()` in `assets/js/apply.js`.
