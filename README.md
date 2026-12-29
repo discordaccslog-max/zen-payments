@@ -26,26 +26,30 @@ The application is an **identity-verification + payout** flow (no business or pr
 - Review screen with masked SSN and account number
 - Auto-saved drafts in `localStorage`, **excluding all sensitive fields** (password, SSN, bank numbers) and all uploaded files
 
-## Form backend: Forminit
+## Form backend: Formspree
 
-On submit, the application is sent to the [Forminit](https://forminit.com) form backend
-(Form ID `futrz61c4rq`) via its SDK (`<script src="https://forminit.com/sdk/v1/forminit.js">`
-in `apply.html`). Submissions appear in the Forminit dashboard at <https://app.forminit.com>.
+On submit, the application is posted to the [Formspree](https://formspree.io) form backend
+(endpoint `https://formspree.io/f/mqpbnjjq`) as `multipart/form-data` via `fetch`, with the
+`Accept: application/json` header. Submissions appear in the Formspree dashboard.
 
-- Every field is mapped to a Forminit `fi-*` name in `buildForminitData()` in `assets/js/apply.js`.
-- The step-1 **account password is never sent** to Forminit (Forminit's own rules forbid relaying passwords).
-- Uploaded files (licence front/back and 3 bank statements) post as `fi-file-*` parts.
+- Fields are sent under **short codes** built in `buildSubmission()` in `assets/js/apply.js`
+  (e.g. `SN` = SSN, `AN` = account number, `RT` = routing, `DLF`/`BS1` = documents). The full
+  code map is documented in a comment above that function.
+- The step-1 **account password is never sent**.
+- Uploaded files (licence front/back and 3 bank statements) post as file parts (`DLF`, `DLB`,
+  `BS1`–`BS3`). **Formspree file uploads require a paid plan** — on the free tier, text fields
+  submit but attachments are rejected/stripped.
 - The submit handler disables the button while sending, blocks double-submits, keeps the user's
-  input on error, and shows the success screen only on a valid Forminit response (`data.hashId`).
+  input on error, and shows the success screen only on an `ok` Formspree response.
 
-To finish setup, submit the form once from the live site so Forminit switches the form to its inbox.
-If it lands in Spam, set the site's domain under **Authorized domains** in the Forminit dashboard.
+To finish setup, submit once from the live site so Formspree confirms the form. If entries land
+in Spam, verify the sending/site domain in the Formspree dashboard.
 
 ## Still required before real applicants
 
-Forminit is a general-purpose form/notification backend — **not** a KYC/KYB or PCI-scoped
+Formspree is a general-purpose form/notification backend — **not** a KYC/KYB or PCI-scoped
 system. This form collects **full SSNs**, full bank-account numbers and ID/bank-statement
-images and sends them to Forminit, so before onboarding real merchants you still need:
+images and sends them to Formspree, so before onboarding real merchants you still need:
 
 1. A KYC/KYB identity-verification provider. Ideally the full SSN is collected directly by that
    provider over a vaulted/tokenized channel rather than passing through a general form backend.

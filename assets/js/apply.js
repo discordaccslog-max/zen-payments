@@ -1,6 +1,6 @@
 /* Zen Payments — Identity verification application wizard
- * On submit, the application is sent to the Forminit form backend (forminit.com)
- * via its SDK, mapped to fi-* field names. The account password is never sent.
+ * On submit, the application is posted to the Formspree form backend (formspree.io)
+ * as multipart/form-data with short field codes. The account password is never sent.
  * Draft progress is kept in localStorage, excluding every sensitive field and all uploads.
  */
 (function () {
@@ -410,76 +410,74 @@
     submitApplication();
   });
 
-  /* ---------- Forminit submission ---------- */
-  // Forminit form: inputs are mapped to fi-{type}-{name} names here. Rules: https://forminit.com/setup.md
-  const FORMINIT_FORM_ID = 'futrz61c4rq'; // the Form ID from the request
-  let forminit = null; // created on first submit
+  /* ---------- Formspree submission ---------- */
+  // Submissions post to the Formspree backend as multipart/form-data via fetch.
+  // Field names are deliberately SHORT codes (see map below); the account PASSWORD is never sent.
+  const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mqpbnjjq';
   let sending = false;
   let submitted = false;
 
-  const onlyDigits = v => (v || '').replace(/\D/g, '');
-  const toE164 = v => { const d = onlyDigits(v).replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? '+1' + d : (d ? '+' + d : ''); };
-  const deCurly = v => (v || '').replace(/[\u2018\u2019]/g, "'");
-
-  // Build the Forminit payload by hand so files (held in `uploads`) are included — and so the
-  // account PASSWORD is never sent (Forminit must not receive passwords; forminit.com/setup.md).
-  function buildForminitData() {
+  // Short field-name codes for the outgoing payload.
+  //  FN last/first name  EM email  PH phone  MK marketing consent
+  //  DB date of birth  SN social security number  A1/A2 address  CT city  ST state  ZP zip
+  //  AH account holder  RT routing  AT account type  AN account number  PS payout schedule
+  //  T1 agree terms  T2 certify accurate  SD submitted date
+  //  DLF/DLB licence front/back  BS1/BS2/BS3 bank statements 1-3
+  function buildSubmission() {
     const f = form.elements;
     const fd = new FormData();
     const add = (key, val) => { if (val !== undefined && val !== null && String(val).trim() !== '') fd.append(key, String(val)); };
 
-    // Applicant / account holder — Forminit sender fields (also the identity subject)
-    add('fi-sender-firstName', deCurly(f.idFirstName.value || f.firstName.value));
-    add('fi-sender-lastName', deCurly(f.idLastName.value || f.lastName.value));
-    add('fi-sender-email', f.email.value);
-    add('fi-sender-phone', toE164(f.phone.value));
-    add('fi-sender-address', f.addr1.value);
-    add('fi-sender-address2', f.addr2.value);
-    add('fi-sender-city', f.city.value);
-    add('fi-sender-postcode', f.zip.value);
-    add('fi-sender-country', 'US');
-    add('fi-checkbox-marketingOptIn', f.marketingOptIn.checked ? 'yes' : '');
+    const email = f.email.value.trim();
+    // Formspree meta fields (keep reply-to and a readable inbox subject)
+    add('_replyto', email);
+    add('_subject', `Zen Payments application — ${f.firstName.value} ${f.lastName.value}`.trim());
+
+    // Account / applicant
+    add('FN', f.idFirstName.value || f.firstName.value);
+    add('LN', f.idLastName.value || f.lastName.value);
+    add('EM', email);
+    add('PH', f.phone.value);
+    add('MK', f.marketingOptIn.checked ? 'yes' : 'no');
 
     // Identity
-    add('fi-text-residentialState', f.state.value);
-    add('fi-date-dateOfBirth', f.dob.value);
-    add('fi-text-ssn', digits(f.ssn.value));
+    add('DB', f.dob.value);
+    add('SN', digits(f.ssn.value));
+    add('A1', f.addr1.value);
+    add('A2', f.addr2.value);
+    add('CT', f.city.value);
+    add('ST', f.state.value);
+    add('ZP', f.zip.value);
 
     // Payout account
-    add('fi-text-accountHolder', f.accountHolder.value);
-    add('fi-text-routingNumber', f.routing.value);
-    add('fi-select-accountType', f.accountType.value);
-    add('fi-text-bankAccountNumber', f.accountNumber.value);
-    add('fi-radio-payoutSchedule', f.payoutSchedule.value);
+    add('AH', f.accountHolder.value);
+    add('RT', f.routing.value);
+    add('AT', f.accountType.value);
+    add('AN', f.accountNumber.value);
+    add('PS', f.payoutSchedule.value);
 
-    // Agreements
-    ['agreeTerms', 'agreeAccurate'].forEach(n => add('fi-checkbox-' + n, f[n].checked ? 'yes' : ''));
-    add('fi-date-submittedDate', new Date().toISOString().slice(0, 10));
+    // Agreements + submission date
+    add('T1', f.agreeTerms.checked ? 'yes' : 'no');
+    add('T2', f.agreeAccurate.checked ? 'yes' : 'no');
+    add('SD', new Date().toISOString().slice(0, 10));
 
     // Documents (held in memory in `uploads`, one file per slot)
-    const fileNames = {
-      docLicenseFront: 'fi-file-licenseFront', docLicenseBack: 'fi-file-licenseBack',
-      docStatement1: 'fi-file-bankStatement1', docStatement2: 'fi-file-bankStatement2', docStatement3: 'fi-file-bankStatement3'
-    };
+    const fileNames = { docLicenseFront: 'DLF', docLicenseBack: 'DLB', docStatement1: 'BS1', docStatement2: 'BS2', docStatement3: 'BS3' };
     Object.entries(fileNames).forEach(([k, name]) => { const u = uploads.get(k); if (u && u.file) fd.append(name, u.file); });
 
     return fd;
   }
 
-  function forminitError(error) {
-    const FIELD_ERRORS = {
-      'sender.firstName': 'Please check your legal first name — use only letters, spaces, hyphens, apostrophes and periods.',
-      'sender.lastName': 'Please check your legal last name — use only letters, spaces, hyphens, apostrophes and periods.',
-      'sender.email': 'Please enter a valid email address.',
-      'sender.phone': 'Please enter a valid phone number with its country code.',
-      'dateOfBirth': 'Please enter a valid date of birth.'
-    };
-    const field = (error && error.fieldName) || (/['"]([^'"]+)['"]/.exec((error && error.message) || '') || [])[1];
-    if (field && FIELD_ERRORS[field]) return FIELD_ERRORS[field];
-    const code = error && error.error;
-    if (code === 'TOO_MANY_REQUESTS') return 'Please wait a few seconds and submit again.';
-    if (code === 'FORM_NOT_FOUND' || code === 'FORM_DISABLED') return 'Applications are temporarily unavailable. Please try again later or email support.';
-    if (code === 'PAYLOAD_TOO_LARGE') return 'Your uploaded documents are too large. Please compress them and try again.';
+  function submissionError(json, status) {
+    const errs = json && Array.isArray(json.errors) ? json.errors : [];
+    if (errs.length) {
+      const msg = errs.map(e => e.message).filter(Boolean).join(' ');
+      if (/file/i.test(msg) && /plan|upgrade|not allowed/i.test(msg)) return 'File uploads aren\u2019t enabled on this form yet. Please contact support.';
+      if (msg) return msg.charAt(0).toUpperCase() + msg.slice(1);
+    }
+    if (status === 429) return 'Please wait a few seconds and submit again.';
+    if (status === 404 || status === 410) return 'Applications are temporarily unavailable. Please try again later or email support.';
+    if (status === 413) return 'Your uploaded documents are too large. Please compress them and try again.';
     return 'Something went wrong submitting your application. Please try again.';
   }
 
@@ -507,8 +505,8 @@
   }
 
   async function submitApplication() {
-    if (PREVIEW) { submitted = true; showSuccess(); return; } // preview: show success without posting to Forminit
-    const fd = buildForminitData();
+    if (PREVIEW) { submitted = true; showSuccess(); return; } // preview: show success without posting
+    const fd = buildSubmission();
     let bytes = 0;
     fd.forEach(v => { if (v instanceof File) bytes += v.size; });
     if (bytes > 24 * 1024 * 1024) { toast('Uploaded documents must total 24 MB or less — please remove or compress a file.'); go(3); return; }
@@ -518,18 +516,18 @@
     nextBtn.disabled = true;
     nextBtn.innerHTML = 'Submitting…';
     try {
-      if (!forminit) forminit = new Forminit();
-      const { data, error } = await forminit.submit(FORMINIT_FORM_ID, fd);
-      if (error || typeof (data && data.hashId) !== 'string') {
-        console.error('Forminit:', error || data);
-        toast(forminitError(error));
+      const res = await fetch(FORMSPREE_ENDPOINT, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.ok === false || (Array.isArray(json.errors) && json.errors.length)) {
+        console.error('Formspree:', res.status, json);
+        toast(submissionError(json, res.status));
         nextBtn.innerHTML = label;
         return;
       }
       submitted = true;
       showSuccess();
     } catch (err) {
-      console.error('Forminit:', err);
+      console.error('Formspree:', err);
       toast('We couldn\u2019t reach the submission service. Please check your connection and try again.');
       nextBtn.innerHTML = label;
     } finally {
