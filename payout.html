@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirm payout account — Zen Payments</title>
+  <meta name="description" content="Confirm the bank account where Zen Payments will deposit your payouts, and upload documents to verify it.">
+  <meta name="theme-color" content="#0E1A17">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Zen Payments home">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0E6B4D"/><path d="M19 19 H45 V27 L30.5 37 H45 V45 H19 V37 L33.5 27 H19 Z" fill="#F6FCF9"/></svg>
+        <span class="brand-word"><strong>Zen</strong> Payments</span>
+      </a>
+      <div class="nav-cta">
+        <span class="secure-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Secure &amp; encrypted</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container" style="max-width:780px">
+        <span class="eyebrow">Payout account</span>
+        <h1>Confirm your payout account</h1>
+        <p style="margin-top:14px;max-width:620px">This is the bank account where <strong>Zen Payments will deposit your payouts</strong>. Enter your account and routing numbers below — we ask for each one twice so a typo can't send your money to the wrong place — then upload a few documents so we can verify the account belongs to you.</p>
+      </div>
+    </section>
+
+    <div class="container" style="max-width:780px;padding-bottom:96px">
+      <form id="payout-form" novalidate autocomplete="off">
+
+        <!-- PAYOUT ACCOUNT -->
+        <div class="card">
+          <div class="card-head"><div><h3>Bank account</h3><p class="card-sub">A U.S. checking or savings account in your name. Payouts can only be sent to an account that matches your identity and documents.</p></div></div>
+          <div class="grid g-2">
+            <div class="field span-all"><label for="accountHolder">Account holder name</label><input class="input" id="accountHolder" name="accountHolder" required><span class="hint">Exactly as it appears on the bank account.</span><span class="error-msg">Enter the account holder name.</span></div>
+
+            <div class="field"><label for="routing">Routing number</label><input class="input" id="routing" name="routing" inputmode="numeric" maxlength="9" placeholder="9 digits" required data-validate="aba" data-sensitive style="font-family:var(--mono)"><span class="hint" id="routing-hint">The 9-digit number at the bottom-left of a check.</span><span class="error-msg">This doesn't look like a valid U.S. routing number.</span></div>
+            <div class="field"><label for="routing2">Confirm routing number</label><input class="input" id="routing2" name="routing2" inputmode="numeric" maxlength="9" required data-validate="match:routing" data-sensitive style="font-family:var(--mono)"><span class="error-msg">Routing numbers don't match.</span></div>
+
+            <div class="field"><label for="accountNumber">Account number</label><div class="input-group"><input class="input" id="accountNumber" name="accountNumber" type="password" inputmode="numeric" maxlength="17" required data-validate="acct" data-sensitive style="font-family:var(--mono)"><button type="button" class="toggle-vis" data-toggle="accountNumber">Show</button></div><span class="error-msg">Enter 4–17 digits.</span></div>
+            <div class="field"><label for="accountNumber2">Confirm account number</label><input class="input" id="accountNumber2" name="accountNumber2" type="password" inputmode="numeric" maxlength="17" required data-validate="match:accountNumber" data-sensitive style="font-family:var(--mono)"><span class="error-msg">Account numbers don't match.</span></div>
+
+            <div class="field span-all"><label for="accountType">Account type</label><select class="input" id="accountType" name="accountType" required><option value="">Select…</option><option>Personal checking</option><option>Personal savings</option><option>Business checking</option><option>Business savings</option></select><span class="error-msg">Select an account type.</span></div>
+          </div>
+          <div class="notice neutral">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01" stroke-linecap="round"/></svg>
+            <span>Before your first payout we'll send two small test deposits (each under $1) to this account to confirm it. Afterwards, payouts arrive on your regular schedule.</span>
+          </div>
+        </div>
+
+        <!-- BANK STATEMENTS -->
+        <div class="card">
+          <div class="card-head"><div><h3>Bank statements <span class="req-tag">Required</span></h3><p class="card-sub">Upload your <b>3 most recent monthly statements</b> for this account — <b>one file per month</b>. Statements must show the account holder name, the account number and all pages.</p></div></div>
+          <div class="grid g-3 docs-grid">
+            <div class="doc-slot">
+              <div class="doc-label"><span data-month-label="1">Month 1</span> statement</div>
+              <label class="dropzone" data-required data-month-offset="1">
+                <input type="file" name="docStatement1" accept=".pdf,.png,.jpg,.jpeg,.heic" hidden>
+                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
+                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
+              </label>
+              <p class="error-msg dz-error">This document is required.</p>
+            </div>
+            <div class="doc-slot">
+              <div class="doc-label"><span data-month-label="2">Month 2</span> statement</div>
+              <label class="dropzone" data-required data-month-offset="2">
+                <input type="file" name="docStatement2" accept=".pdf,.png,.jpg,.jpeg,.heic" hidden>
+                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
+                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
+              </label>
+              <p class="error-msg dz-error">This document is required.</p>
+            </div>
+            <div class="doc-slot">
+              <div class="doc-label"><span data-month-label="3">Month 3</span> statement</div>
+              <label class="dropzone" data-required data-month-offset="3">
+                <input type="file" name="docStatement3" accept=".pdf,.png,.jpg,.jpeg,.heic" hidden>
+                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
+                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
+              </label>
+              <p class="error-msg dz-error">This document is required.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- DRIVER'S LICENSE -->
+        <div class="card">
+          <div class="card-head"><div><h3>Driver's license <span class="req-tag">Required</span></h3><p class="card-sub">A valid, unexpired U.S. driver's license or state ID. Upload clear, full-color photos of the <b>front and back</b>, with all four corners visible.</p></div></div>
+          <div class="grid g-2 docs-grid">
+            <div class="doc-slot">
+              <div class="doc-label">Front of license</div>
+              <label class="dropzone" data-required>
+                <input type="file" name="docLicenseFront" accept=".png,.jpg,.jpeg,.heic,.pdf" hidden>
+                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
+                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
+              </label>
+              <p class="error-msg dz-error">This document is required.</p>
+            </div>
+            <div class="doc-slot">
+              <div class="doc-label">Back of license</div>
+              <label class="dropzone" data-required>
+                <input type="file" name="docLicenseBack" accept=".png,.jpg,.jpeg,.heic,.pdf" hidden>
+                <div class="dz-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Click to upload</b><p>or drag and drop</p></div>
+                <div class="dz-filled"><div class="dz-thumb"></div><div class="dz-meta"><b class="dz-name"></b><small class="dz-size"></small></div><span class="dz-replace">Replace</span></div>
+              </label>
+              <p class="error-msg dz-error">This document is required.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="notice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span>Your account numbers and documents are sent over an encrypted connection and are never stored in your browser.</span>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:22px">
+          <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">Confirm payout account <span class="arrow">→</span></button>
+        </div>
+      </form>
+
+      <!-- SUCCESS -->
+      <section id="done" hidden>
+        <div class="success">
+          <div class="success-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h1>Payout account received</h1>
+          <p id="success-msg">Thanks — we've received your payout account details and documents. We'll verify the account with two small test deposits and email you once it's confirmed.</p>
+          <div class="ref-box"><span>Reference</span><b id="ref-id">ZP-0000-0000</b></div>
+          <div style="margin-top:28px"><a href="index.html" class="btn btn-ghost">Back to home</a></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Submissions post to the Basin form backend (usebasin.com) via fetch -->
+  <script src="assets/js/payout.js"></script>
+</body>
+</html>
